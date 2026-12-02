@@ -76,7 +76,11 @@ export default function Home() {
     }
   }, []);
 
-  useEffect(() => {\n    localStorage.setItem("chaos-exe-progress", JSON.stringify({ solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore }));\n  }, [solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore]);\n\n  const saveProfile = () => {
+  useEffect(() => {
+    localStorage.setItem("chaos-exe-progress", JSON.stringify({ solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore }));
+  }, [solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore]);
+
+  const saveProfile = () => {
     localStorage.setItem("chaos-exe-profile", JSON.stringify({ name: profileName, bio }));
     setEditing(false);
     setNotice("Profile saved on this device. Account sync is not connected yet.");
