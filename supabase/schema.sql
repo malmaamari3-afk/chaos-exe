@@ -160,6 +160,47 @@ with check (
   and status in ('accepted','declined')
 );
 
+-- Prevent duplicate, reverse-pending, or excessive friend requests.
+create or replace function public.guard_friend_request_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  new.created_at := now();
+  if exists (
+    select 1 from public.friendships f
+    where f.user_low = least(new.sender_id, new.receiver_id)
+      and f.user_high = greatest(new.sender_id, new.receiver_id)
+  ) then
+    raise exception 'You are already connected';
+  end if;
+  if exists (
+    select 1 from public.friend_requests r
+    where r.status = 'pending'
+      and r.sender_id = new.receiver_id
+      and r.receiver_id = new.sender_id
+  ) then
+    raise exception 'There is already a pending request from this user';
+  end if;
+  if (
+    select count(*) from public.friend_requests r
+    where r.sender_id = new.sender_id
+      and r.created_at > now() - interval '1 hour'
+  ) >= 10 then
+    raise exception 'Friend request limit reached. Try again later';
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function public.guard_friend_request_insert() from public;
+drop trigger if exists guard_friend_request_insert on public.friend_requests;
+create trigger guard_friend_request_insert
+before insert on public.friend_requests
+for each row execute function public.guard_friend_request_insert();
+
 -- Accepting a request creates one canonical friendship row automatically.
 create or replace function public.create_friendship_after_accept()
 returns trigger
@@ -398,6 +439,7 @@ create index if not exists direct_messages_conversation_created_idx on public.di
 create index if not exists public_messages_created_idx on public.public_messages(created_at desc) where moderation_status = 'visible';
 create index if not exists friend_requests_receiver_status_idx on public.friend_requests(receiver_id, status, created_at desc);
 create index if not exists friend_requests_sender_status_idx on public.friend_requests(sender_id, status, created_at desc);
+create index if not exists friend_requests_sender_created_idx on public.friend_requests(sender_id, created_at desc);
 create index if not exists game_scores_user_game_created_idx on public.game_scores(user_id, game_code, created_at desc);
 create index if not exists user_reports_status_created_idx on public.user_reports(status, created_at desc);
 
