@@ -306,6 +306,8 @@ security definer
 set search_path = public
 as $
 begin
+  -- Ignore client-supplied timestamps so the cooldown cannot be bypassed.
+  new.created_at := now();
   if exists (
     select 1 from public.public_messages m
     where m.user_id = new.user_id
