@@ -365,7 +365,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   new.created_at := now();
   if exists (
