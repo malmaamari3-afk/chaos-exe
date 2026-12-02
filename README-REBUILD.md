@@ -10,7 +10,7 @@ This is the separate Next.js rebuild on the `chaos-rebuild` branch. The existing
 - Nine playable browser games: Memory Grid, Signal Lost, Neon Drift, Cipher Sprint, Gridlock, Logic Pulse, Word Reactor, Grid Duel, and Connect Four.
 - Grid Duel uses minimax search for optimal archive AI play.
 - Connect Four supports local two-player matches, win tracking, and persistent match records.
-- Pixel Logic is a three-pattern 5×5 nonogram set with row/column clues, unique-level tracking, saved progress, and a decoder achievement.
+- Pixel Logic is a three-pattern 5×5 nonogram set with row/column clues, unique-level tracking, saved progress, and a decoder achievement. Slide Shift is a solvable 3×3 sliding-tile puzzle with legal-move shuffling, move counting, saved win totals, and a tile-tactician achievement.
 - Editable local profile with a locally saved avatar.
 - Local progress tracking, XP/ranks, achievements, case completions, and selected personal bests.
 - Explore search filters the case and game catalogue currently included in the app.
