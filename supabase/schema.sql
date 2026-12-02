@@ -138,7 +138,34 @@ create policy "Participants read friend requests" on public.friend_requests for 
 drop policy if exists "Users send friend requests" on public.friend_requests;
 create policy "Users send friend requests" on public.friend_requests for insert to authenticated with check (auth.uid() = sender_id and not exists (select 1 from public.user_blocks b where (b.blocker_id = receiver_id and b.blocked_id = auth.uid()) or (b.blocker_id = auth.uid() and b.blocked_id = receiver_id)));
 drop policy if exists "Receiver responds to request" on public.friend_requests;
-create policy "Receiver responds to request" on public.friend_requests for update to authenticated using (auth.uid() = receiver_id) with check (auth.uid() = receiver_id);
+create policy "Receiver responds to request" on public.friend_requests for update to authenticated
+using (auth.uid() = receiver_id and status = 'pending')
+with check (
+  auth.uid() = receiver_id
+  and status in ('accepted','declined')
+);
+
+-- Accepting a request creates one canonical friendship row automatically.
+create or replace function public.create_friendship_after_accept()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if old.status = 'pending' and new.status = 'accepted' then
+    insert into public.friendships(user_low,user_high)
+    values (least(new.sender_id,new.receiver_id), greatest(new.sender_id,new.receiver_id))
+    on conflict do nothing;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists friend_request_acceptance on public.friend_requests;
+create trigger friend_request_acceptance
+after update of status on public.friend_requests
+for each row execute function public.create_friendship_after_accept();
 
 -- Friendship rows are visible only to either member.
 drop policy if exists "Friends see their friendship rows" on public.friendships;
@@ -152,13 +179,39 @@ create policy "Members view conversation members" on public.conversation_members
 drop policy if exists "Members read direct messages" on public.direct_messages;
 create policy "Members read direct messages" on public.direct_messages for select to authenticated using (public.is_conversation_member(direct_messages.conversation_id, auth.uid()));
 drop policy if exists "Members send direct messages" on public.direct_messages;
-create policy "Members send direct messages" on public.direct_messages for insert to authenticated with check (auth.uid() = sender_id and public.is_conversation_member(direct_messages.conversation_id, auth.uid()));
+create policy "Members send direct messages" on public.direct_messages for insert to authenticated
+with check (
+  auth.uid() = sender_id
+  and public.is_conversation_member(direct_messages.conversation_id, auth.uid())
+  and exists (
+    select 1 from public.conversation_members recipient
+    where recipient.conversation_id = direct_messages.conversation_id
+      and recipient.user_id <> auth.uid()
+      and exists (
+        select 1 from public.friendships f
+        where f.user_low = least(auth.uid(), recipient.user_id)
+          and f.user_high = greatest(auth.uid(), recipient.user_id)
+      )
+      and not exists (
+        select 1 from public.user_blocks b
+        where (b.blocker_id = auth.uid() and b.blocked_id = recipient.user_id)
+           or (b.blocker_id = recipient.user_id and b.blocked_id = auth.uid())
+      )
+  )
+);
 
 -- Public chat: authenticated members only; moderation can hide content.
 drop policy if exists "Read visible public messages" on public.public_messages;
 create policy "Read visible public messages" on public.public_messages for select to authenticated using (moderation_status = 'visible');
 drop policy if exists "Send public messages" on public.public_messages;
-create policy "Send public messages" on public.public_messages for insert to authenticated with check (auth.uid() = user_id);
+create policy "Send public messages" on public.public_messages for insert to authenticated
+with check (
+  auth.uid() = user_id
+  and not exists (
+    select 1 from public.user_blocks b
+    where b.blocker_id = public_messages.user_id
+  )
+);
 
 -- Blocking and reporting.
 drop policy if exists "Users view blocks they created" on public.user_blocks;
