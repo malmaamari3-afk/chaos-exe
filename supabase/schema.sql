@@ -317,6 +317,8 @@ begin
 end;
 $;
 
+revoke all on function public.enforce_public_message_cooldown() from public;
+
 drop trigger if exists public_message_cooldown on public.public_messages;
 create trigger public_message_cooldown
 before insert on public.public_messages
