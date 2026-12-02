@@ -202,16 +202,18 @@ with check (
 
 -- Public chat: authenticated members only; moderation can hide content.
 drop policy if exists "Read visible public messages" on public.public_messages;
-create policy "Read visible public messages" on public.public_messages for select to authenticated using (moderation_status = 'visible');
-drop policy if exists "Send public messages" on public.public_messages;
-create policy "Send public messages" on public.public_messages for insert to authenticated
-with check (
-  auth.uid() = user_id
+create policy "Read visible public messages" on public.public_messages for select to authenticated
+using (
+  moderation_status = 'visible'
   and not exists (
     select 1 from public.user_blocks b
-    where b.blocker_id = public_messages.user_id
+    where (b.blocker_id = auth.uid() and b.blocked_id = public_messages.user_id)
+       or (b.blocker_id = public_messages.user_id and b.blocked_id = auth.uid())
   )
 );
+drop policy if exists "Send public messages" on public.public_messages;
+create policy "Send public messages" on public.public_messages for insert to authenticated
+with check (auth.uid() = user_id);
 
 -- Blocking and reporting.
 drop policy if exists "Users view blocks they created" on public.user_blocks;
