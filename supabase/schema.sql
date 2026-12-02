@@ -106,6 +106,24 @@ alter table public.user_reports enable row level security;
 alter table public.case_progress enable row level security;
 alter table public.game_scores enable row level security;
 
+-- SECURITY DEFINER helpers avoid recursive RLS checks on conversation membership.
+create or replace function public.is_conversation_member(target_conversation uuid, target_user uuid default auth.uid())
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.conversation_members
+    where conversation_id = target_conversation and user_id = target_user
+  );
+$;
+
+revoke all on function public.is_conversation_member(uuid, uuid) from public;
+grant execute on function public.is_conversation_member(uuid, uuid) to authenticated;
+
+
 -- Profiles: signed-in users can view basic profiles; only owners can edit theirs.
 drop policy if exists "Profiles are viewable by signed-in users" on public.profiles;
 create policy "Profiles are viewable by signed-in users" on public.profiles for select to authenticated using (true);
@@ -128,13 +146,13 @@ create policy "Friends see their friendship rows" on public.friendships for sele
 
 -- Conversation membership controls all private conversation access.
 drop policy if exists "Members view their conversations" on public.conversations;
-create policy "Members view their conversations" on public.conversations for select to authenticated using (exists (select 1 from public.conversation_members m where m.conversation_id = id and m.user_id = auth.uid()));
+create policy "Members view their conversations" on public.conversations for select to authenticated using (public.is_conversation_member(id, auth.uid()));
 drop policy if exists "Members view conversation members" on public.conversation_members;
-create policy "Members view conversation members" on public.conversation_members for select to authenticated using (exists (select 1 from public.conversation_members m where m.conversation_id = conversation_id and m.user_id = auth.uid()));
+create policy "Members view conversation members" on public.conversation_members for select to authenticated using (public.is_conversation_member(conversation_id, auth.uid()));
 drop policy if exists "Members read direct messages" on public.direct_messages;
-create policy "Members read direct messages" on public.direct_messages for select to authenticated using (exists (select 1 from public.conversation_members m where m.conversation_id = direct_messages.conversation_id and m.user_id = auth.uid()));
+create policy "Members read direct messages" on public.direct_messages for select to authenticated using (public.is_conversation_member(direct_messages.conversation_id, auth.uid()));
 drop policy if exists "Members send direct messages" on public.direct_messages;
-create policy "Members send direct messages" on public.direct_messages for insert to authenticated with check (auth.uid() = sender_id and exists (select 1 from public.conversation_members m where m.conversation_id = direct_messages.conversation_id and m.user_id = auth.uid()));
+create policy "Members send direct messages" on public.direct_messages for insert to authenticated with check (auth.uid() = sender_id and public.is_conversation_member(direct_messages.conversation_id, auth.uid()));
 
 -- Public chat: authenticated members only; moderation can hide content.
 drop policy if exists "Read visible public messages" on public.public_messages;
