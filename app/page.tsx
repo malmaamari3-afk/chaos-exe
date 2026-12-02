@@ -12,7 +12,7 @@ type Section = "overview" | "discover" | "cases" | "games" | "community" | "mess
 const nav: { id: Section; label: string; icon: typeof Compass; tag?: string }[] = [
   { id: "overview", label: "Overview", icon: Activity },
   { id: "discover", label: "Explore", icon: Compass },
-  { id: "cases", label: "Mystery files", icon: FolderLock, tag: "07" },
+  { id: "cases", label: "Mystery files", icon: FolderLock, tag: "04" },
   { id: "games", label: "Game vault", icon: Gamepad2 },
   { id: "community", label: "Community", icon: Users },
   { id: "messages", label: "Messages", icon: MessageCircle },
@@ -38,6 +38,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
   const [profileName, setProfileName] = useState("NEW_OPERATOR");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [bio, setBio] = useState("Exploring the unknown.");
   const [editing, setEditing] = useState(false);
   const [memorySequence, setMemorySequence] = useState<number[]>([]);
@@ -69,9 +70,10 @@ export default function Home() {
     const saved = localStorage.getItem("chaos-exe-profile");
     if (saved) {
       try {
-        const profile = JSON.parse(saved) as { name?: string; bio?: string };
+        const profile = JSON.parse(saved) as { name?: string; bio?: string; avatar?: string };
         if (profile.name) setProfileName(profile.name);
         if (typeof profile.bio === "string") setBio(profile.bio);
+        if (typeof profile.avatar === "string") setAvatarUrl(profile.avatar);
       } catch { localStorage.removeItem("chaos-exe-profile"); }
     }
   }, []);
@@ -81,7 +83,7 @@ export default function Home() {
   }, [solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore]);
 
   const saveProfile = () => {
-    localStorage.setItem("chaos-exe-profile", JSON.stringify({ name: profileName, bio }));
+    localStorage.setItem("chaos-exe-profile", JSON.stringify({ name: profileName, bio, avatar: avatarUrl }));
     setEditing(false);
     setNotice("Profile saved on this device. Account sync is not connected yet.");
   };
@@ -179,7 +181,7 @@ export default function Home() {
 
           {section === "messages" && <><div className="page-intro"><div className="eyebrow">PRIVATE CHANNELS</div><h1>Your <em>messages.</em></h1><p>Private conversations with accepted friends. Only you and the people in a conversation will be able to read it.</p></div><div className="empty-state"><div className="empty-icon"><MessageCircle size={25}/></div><h3>No conversations yet</h3><p>Messaging unlocks when accounts and friend connections are ready.</p><button className="primary-btn" onClick={() => go("community")}>Go to community <ArrowUpRight size={16}/></button></div></>}
 
-          {section === "profile" && <><div className="page-intro"><div className="eyebrow">YOUR IDENTITY // OPERATOR PROFILE</div><h1>Your <em>profile.</em></h1><p>Make this corner of CHAOS.EXE yours.</p></div><div className="profile-layout"><div className="panel profile-card"><div className="profile-cover"><div className="profile-avatar">N</div></div><div className="profile-details">{editing ? <><label>Display name<input value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={24}/></label><label>Bio<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={120}/></label><button className="primary-btn" onClick={saveProfile}>Save preview <Plus size={15}/></button></> : <><div className="profile-name-row"><h2>{profileName}</h2><button className="text-btn" onClick={() => setEditing(true)}><Settings size={15}/> Edit</button></div><p>{bio}</p><div className="profile-meta"><span><span className="online-dot"/> GUEST OPERATOR</span><span>MEMBER SINCE: —</span></div></>}</div></div><div className="panel profile-stats"><div className="eyebrow">YOUR PROGRESS</div><div className="stat-line"><span><Trophy size={16}/> Achievements</span><b>{(solvedCases.length>0?1:0)+(gamesPlayed>0?1:0)+(bestMemoryRound>=5?1:0)}</b></div><div className="stat-line"><span><Gamepad2 size={16}/> Games started</span><b>{gamesPlayed}</b></div><div className="stat-line"><span><FolderLock size={16}/> Cases solved</span><b>{solvedCases.length}</b></div><div className="stat-line"><span><Sparkles size={16}/> Best Memory round</span><b>{bestMemoryRound}</b></div><div className="stat-line"><span><Activity size={16}/> Best Drift score</span><b>{bestDriftScore}</b></div><p className="muted small">Progress saves on this device. Online account sync is not connected yet.</p></div></div></>}
+          {section === "profile" && <><div className="page-intro"><div className="eyebrow">YOUR IDENTITY // OPERATOR PROFILE</div><h1>Your <em>profile.</em></h1><p>Make this corner of CHAOS.EXE yours.</p></div><div className="profile-layout"><div className="panel profile-card"><div className="profile-cover"><div className="profile-avatar" style={avatarUrl ? { backgroundImage: `url(${avatarUrl})`, backgroundSize: "cover", backgroundPosition: "center", color: "transparent" } : undefined}>{profileName.slice(0,1).toUpperCase()}</div></div><div className="profile-details">{editing ? <><label>Display name<input value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={24}/></label><label>Bio<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={120}/></label><label>Profile picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const file=e.target.files?.[0]; if (!file) return; if (file.size > 1500000) { setNotice("Choose an image smaller than 1.5 MB."); return; } const reader=new FileReader(); reader.onload=()=>setAvatarUrl(String(reader.result)); reader.readAsDataURL(file); }}/></label><button className="primary-btn" onClick={saveProfile}>Save preview <Plus size={15}/></button></> : <><div className="profile-name-row"><h2>{profileName}</h2><button className="text-btn" onClick={() => setEditing(true)}><Settings size={15}/> Edit</button></div><p>{bio}</p><div className="profile-meta"><span><span className="online-dot"/> GUEST OPERATOR</span><span>MEMBER SINCE: —</span></div></>}</div></div><div className="panel profile-stats"><div className="eyebrow">YOUR PROGRESS</div><div className="stat-line"><span><Trophy size={16}/> Achievements</span><b>{(solvedCases.length>0?1:0)+(gamesPlayed>0?1:0)+(bestMemoryRound>=5?1:0)}</b></div><div className="stat-line"><span><Gamepad2 size={16}/> Games started</span><b>{gamesPlayed}</b></div><div className="stat-line"><span><FolderLock size={16}/> Cases solved</span><b>{solvedCases.length}</b></div><div className="stat-line"><span><Sparkles size={16}/> Best Memory round</span><b>{bestMemoryRound}</b></div><div className="stat-line"><span><Activity size={16}/> Best Drift score</span><b>{bestDriftScore}</b></div><p className="muted small">Progress saves on this device. Online account sync is not connected yet.</p></div></div></>}
           <footer className="footer"><span>CHAOS.EXE <b>—</b> A WORLD WITHIN THE WORLD.</span><span>BUILT FOR THE CURIOUS <Sparkles size={12}/></span></footer>
         </div>
       </section>
