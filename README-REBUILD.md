@@ -14,7 +14,7 @@ This is the separate Next.js rebuild on the `chaos-rebuild` branch. The existing
 - Editable local profile with a locally saved avatar.
 - Local progress tracking, XP/ranks, achievements, case completions, and selected personal bests.
 - Explore search filters the case and game catalogue currently included in the app.
-- Supabase schema draft includes profiles, friend requests, friendships, conversations, direct messages, public chat, blocks, reports, case progress, and game scores, with row-level security policies and basic query indexes.
+- Supabase schema draft includes profiles, friend requests, friendships, conversations, direct messages, public chat, blocks, reports, case progress, and game scores, with row-level security policies, a secure one-to-one conversation creation function, a basic public-chat cooldown, and query indexes.
 
 ## Important limitations
 
