@@ -344,7 +344,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   new.created_at := now();
   if exists (
@@ -357,7 +357,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.enforce_direct_message_cooldown() from public;
 drop trigger if exists direct_message_cooldown on public.direct_messages;
