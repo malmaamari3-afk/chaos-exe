@@ -125,7 +125,7 @@ export default function Home() {
       try {
         const savedProgress = JSON.parse(progress) as {
           solvedCases?: unknown; gamesPlayed?: unknown;
-          bestMemoryRound?: unknown; bestDriftScore?: unknown; bestPulseScore?: unknown; bestScrambleScore?: unknown; finalDossierSolved?: unknown;
+          bestMemoryRound?: unknown; bestDriftScore?: unknown; bestPulseScore?: unknown; bestScrambleScore?: unknown; finalDossierSolved?: unknown; duelWins?: unknown; fourWins?: unknown;
         };
         if (Array.isArray(savedProgress.solvedCases)) {
           setSolvedCases(savedProgress.solvedCases.filter((value): value is string => typeof value === "string"));
@@ -136,6 +136,8 @@ export default function Home() {
         if (typeof savedProgress.bestPulseScore === "number" && Number.isFinite(savedProgress.bestPulseScore)) setBestPulseScore(Math.max(0, savedProgress.bestPulseScore));
         if (typeof savedProgress.bestScrambleScore === "number" && Number.isFinite(savedProgress.bestScrambleScore)) setBestScrambleScore(Math.max(0, savedProgress.bestScrambleScore));
         if (savedProgress.finalDossierSolved === true) setFinalDossierSolved(true);
+        if (typeof savedProgress.duelWins === "number" && Number.isFinite(savedProgress.duelWins)) setDuelWins(Math.max(0, savedProgress.duelWins));
+        if (savedProgress.fourWins && typeof savedProgress.fourWins === "object") { const wins=savedProgress.fourWins as {R?:unknown;Y?:unknown}; setFourWins({R:typeof wins.R==="number"&&Number.isFinite(wins.R)?Math.max(0,wins.R):0,Y:typeof wins.Y==="number"&&Number.isFinite(wins.Y)?Math.max(0,wins.Y):0}); }
       } catch { localStorage.removeItem("chaos-exe-progress"); }
     }
     setProgressLoaded(true);
@@ -143,8 +145,8 @@ export default function Home() {
 
   useEffect(() => {
     if (!progressLoaded) return;
-    localStorage.setItem("chaos-exe-progress", JSON.stringify({ solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore, bestPulseScore, bestScrambleScore, finalDossierSolved }));
-  }, [progressLoaded, solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore, bestPulseScore, bestScrambleScore, finalDossierSolved]);
+    localStorage.setItem("chaos-exe-progress", JSON.stringify({ solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore, bestPulseScore, bestScrambleScore, finalDossierSolved, duelWins, fourWins }));
+  }, [progressLoaded, solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore, bestPulseScore, bestScrambleScore, finalDossierSolved, duelWins, fourWins]);
 
   const startPulse = (message = "Find the missing number in the sequence.", continuing = false) => {
     if (!continuing) {
@@ -247,10 +249,11 @@ export default function Home() {
     { title: "Archive complete", detail: "Solve all 7 current cases", unlocked: solvedCases.length >= 7 },
     { title: "Neon survivor", detail: "Reach a Drift score of 5", unlocked: bestDriftScore >= 5 },
     { title: "Sequence master", detail: "Get 10 Logic Pulse answers correct in one run", unlocked: bestPulseScore >= 10 },
-    { title: "Zero Hour", detail: "Solve the final archive dossier", unlocked: finalDossierSolved }
+    { title: "Zero Hour", detail: "Solve the final archive dossier", unlocked: finalDossierSolved },
+    { title: "Tactical thinker", detail: "Win five Connect Four matches", unlocked: fourWins.R + fourWins.Y >= 5 }
   ];
   const unlockedAchievements = achievements.filter(item => item.unlocked);
-  const operatorXp = solvedCases.length * 100 + gamesPlayed * 20 + bestMemoryRound * 15 + bestDriftScore * 10 + bestPulseScore * 8 + unlockedAchievements.length * 75;
+  const operatorXp = solvedCases.length * 100 + gamesPlayed * 20 + bestMemoryRound * 15 + bestDriftScore * 10 + bestPulseScore * 8 + (fourWins.R + fourWins.Y) * 25 + duelWins * 30 + unlockedAchievements.length * 75;
   const operatorRank = operatorXp >= 1200 ? "ELITE" : operatorXp >= 700 ? "SPECIALIST" : operatorXp >= 300 ? "OPERATIVE" : "RECRUIT";
   const nextRankXp = operatorXp >= 1200 ? 1200 : operatorXp >= 700 ? 1200 : operatorXp >= 300 ? 700 : 300;
   const currentRankFloor = operatorXp >= 1200 ? 1200 : operatorXp >= 700 ? 700 : operatorXp >= 300 ? 300 : 0;
