@@ -167,6 +167,32 @@ create trigger friend_request_acceptance
 after update of status on public.friend_requests
 for each row execute function public.create_friendship_after_accept();
 
+-- Prevent participants from rewriting the sender, recipient, or creation time
+-- while responding to a friend request.
+create or replace function public.protect_friend_request_fields()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if new.id <> old.id
+     or new.sender_id <> old.sender_id
+     or new.receiver_id <> old.receiver_id
+     or new.created_at <> old.created_at then
+    raise exception 'Friend request identity fields cannot be changed';
+  end if;
+  if old.status <> 'pending' then
+    raise exception 'Only pending friend requests can be updated';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_friend_request_fields on public.friend_requests;
+create trigger protect_friend_request_fields
+before update on public.friend_requests
+for each row execute function public.protect_friend_request_fields();
+
 -- Friendship rows are visible only to either member.
 drop policy if exists "Friends see their friendship rows" on public.friendships;
 create policy "Friends see their friendship rows" on public.friendships for select to authenticated using (auth.uid() in (user_low,user_high));
