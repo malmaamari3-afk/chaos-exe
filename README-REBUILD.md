@@ -5,11 +5,12 @@ This is the separate Next.js rebuild on the `chaos-rebuild` branch. The existing
 ## Current build
 
 - Responsive dark neon interface with section navigation.
-- Seven interactive mystery investigations with staged evidence, deductions, and four unlockable cross-case connections.
+- Eight interactive mystery investigations with staged evidence, deductions, and five unlockable cross-case connections.
 - A final dossier that unlocks after all seven cases are solved.
 - Nine playable browser games: Memory Grid, Signal Lost, Neon Drift, Cipher Sprint, Gridlock, Logic Pulse, Word Reactor, Grid Duel, and Connect Four.
 - Grid Duel uses minimax search for optimal archive AI play.
 - Connect Four supports local two-player matches, win tracking, and persistent match records.
+- Pixel Logic is a playable 5×5 nonogram with row/column clues, win tracking, and a decoder achievement.
 - Editable local profile with a locally saved avatar.
 - Local progress tracking, XP/ranks, achievements, case completions, and selected personal bests.
 - Explore search filters the case and game catalogue currently included in the app.
