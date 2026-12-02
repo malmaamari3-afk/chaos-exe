@@ -141,11 +141,9 @@ export default function Home() {
   const answerPulse = (value: number) => {
     if (!pulseActive) return;
     if (value === pulseAnswer) {
-      setPulseScore(score => {
-        const next = score + 1;
-        setBestPulseScore(best => Math.max(best, next));
-        return next;
-      });
+      const nextScore = pulseScore + 1;
+      setPulseScore(nextScore);
+      setBestPulseScore(best => Math.max(best, nextScore));
       startPulse("Correct! New sequence — keep the streak going.");
     } else {
       setPulseMessage("Not quite. Look at the difference between each number, then try again.");
