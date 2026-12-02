@@ -1,101 +1,300 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FORMULA VAULT</title>
+<title>CHAOS.EXE</title>
 <style>
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#080b13;
-  color:white;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090014;color:#fff;
+ font-family:Arial,sans-serif;overflow:hidden;
 }
-header {
-  padding:25px 7%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #252b39;
+#desktop{
+ height:100vh;width:100vw;
+ background:
+ radial-gradient(ellipse at 20% 20%,#42105e 0%,transparent 45%),
+ radial-gradient(ellipse at 80% 80%,#101b61 0%,transparent 50%),
+ #090014;
 }
-.logo {font-size:25px;font-weight:900;letter-spacing:3px;color:#e8bd65;}
-nav a {color:white;text-decoration:none;margin-left:20px;}
-.hero {padding:100px 8%;text-align:center;background:linear-gradient(135deg,#101b32,#080b13);}
-.hero h1 {font-size:65px;margin:0;color:#e8bd65;}
-.hero p {color:#aaa;font-size:18px;}
-button {
-  background:#e8bd65;color:#080b13;border:0;
-  padding:14px 25px;border-radius:5px;
-  font-weight:bold;cursor:pointer;
+#icons{padding:25px;display:grid;grid-template-columns:90px;gap:22px;width:110px}
+.appicon{text-align:center;cursor:pointer;font-size:35px;user-select:none}
+.appicon span{display:block;font-size:12px;margin-top:6px}
+.window{
+ position:absolute;top:100px;left:160px;
+ width:min(440px,90vw);height:350px;
+ background:#110c20;border:1px solid #b94cff;
+ box-shadow:0 0 25px #9c26ff66;
+ border-radius:8px;overflow:hidden;
+ display:none;resize:both;
 }
-section {padding:55px 8%;}
-h2 {color:#e8bd65;}
-.products {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;}
-.card {background:#151c2b;padding:25px;border:1px solid #30394b;border-radius:10px;}
-.card h3 {margin-top:0;}
-.price {color:#e8bd65;font-size:22px;}
-footer {padding:35px;text-align:center;color:#888;border-top:1px solid #252b39;}
-#cart {position:fixed;right:20px;bottom:20px;background:#e8bd65;color:#080b13;padding:15px;border-radius:50px;font-weight:bold;}
+.bar{
+ background:linear-gradient(90deg,#6817a4,#17115c);
+ padding:12px;cursor:move;
+ display:flex;justify-content:space-between;
+ font-weight:bold;font-size:13px;
+}
+.close{cursor:pointer;color:#ff6bcb}
+.content{padding:17px;height:calc(100% - 40px);overflow:auto}
+button{
+ background:#a32bff;color:white;border:0;
+ padding:10px 14px;margin:5px;
+ border-radius:5px;cursor:pointer;font-weight:bold;
+}
+button:hover{background:#df63ff}
+input{
+ background:#090014;border:1px solid #a32bff;
+ padding:11px;color:white;width:100%;margin:8px 0;
+}
+h2{color:#e18aff}
+#taskbar{
+ position:absolute;bottom:0;width:100%;height:45px;
+ background:#10071b;border-top:1px solid #a32bff;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 15px;font-size:13px;
+}
+#clock{color:#e18aff}
+.card{
+ background:#211333;border:1px solid #512b71;
+ padding:13px;margin:10px 0;border-radius:7px;
+}
+#notification{
+ position:absolute;bottom:60px;right:20px;
+ background:#29123c;border:1px solid #c45aff;
+ padding:15px;border-radius:8px;display:none;
+}
+a{color:#e18aff}
 </style>
 </head>
 <body>
+<div id="desktop">
 
-<header>
-<div class="logo">FORMULA VAULT</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#shop">Shop</a>
-<a href="#about">About</a>
-</nav>
-</header>
-
-<div class="hero" id="home">
-<h1>FORMULA VAULT</h1>
-<p>THE HOME OF FORMULA ONE COLLECTING.</p>
-<p>Discover. Collect. Trade.</p>
-<button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">EXPLORE COLLECTION</button>
+<div id="icons">
+<div class="appicon" onclick="openApp('welcome')">💻<span>Welcome</span></div>
+<div class="appicon" onclick="openApp('browser')">🌐<span>CHAOS Search</span></div>
+<div class="appicon" onclick="openApp('games')">🎮<span>Games</span></div>
+<div class="appicon" onclick="openApp('files')">📁<span>Secret Files</span></div>
+<div class="appicon" onclick="openApp('chat')">💬<span>Chat</span></div>
+<div class="appicon" onclick="openApp('shop')">🛍️<span>Shop</span></div>
+<div class="appicon" onclick="openApp('profile')">👤<span>Profile</span></div>
 </div>
 
-<section id="shop">
-<h2>THE COLLECTION</h2>
-<div class="products" id="products"></div>
-</section>
+<div class="window" id="welcome">
+<div class="bar">CHAOS.EXE — SYSTEM <span class="close" onclick="closeApp('welcome')">✕</span></div>
+<div class="content">
+<h2>WELCOME TO CHAOS.EXE</h2>
+<p>Your computer is definitely normal.</p>
+<p>Probably.</p>
+<div class="card">⚠️ SYSTEM NOTICE: Weird activity detected.</div>
+<p>Explore the desktop. Find secrets. Play games.</p>
+<button onclick="openApp('files')">INVESTIGATE</button>
+</div>
+</div>
 
-<section id="about">
-<h2>ABOUT FORMULA VAULT</h2>
-<p>A destination for Formula One collectors worldwide. Discover cards, build your collection and celebrate motorsport.</p>
-</section>
+<div class="window" id="browser">
+<div class="bar">🌐 CHAOS SEARCH <span class="close" onclick="closeApp('browser')">✕</span></div>
+<div class="content">
+<h2>CHAOS SEARCH</h2>
+<p>Search the strange internet.</p>
+<input id="searchInput" placeholder="What are you looking for?">
+<button onclick="search()">SEARCH</button>
+<div id="searchResults"></div>
+</div>
+</div>
 
-<footer>FORMULA VAULT © 2026 · BUILT FOR COLLECTORS</footer>
+<div class="window" id="games">
+<div class="bar">🎮 GAME CENTER <span class="close" onclick="closeApp('games')">✕</span></div>
+<div class="content">
+<h2>MINI GAMES</h2>
+<div class="card">
+<h3>GUESS THE NUMBER</h3>
+<p>Guess a number between 1 and 10.</p>
+<input id="guess" type="number" min="1" max="10">
+<button onclick="playGuess()">GUESS</button>
+<p id="guessResult"></p>
+</div>
+<div class="card">
+<h3>CLICK CHALLENGE</h3>
+<p>How many times can you click?</p>
+<button onclick="clickGame()">CLICK ME!</button>
+<p id="clickCount">Clicks: 0</p>
+</div>
+</div>
+</div>
 
-<div id="cart">🛒 Cart: <span id="count">0</span></div>
+<div class="window" id="files">
+<div class="bar">📁 CLASSIFIED FILES <span class="close" onclick="closeApp('files')">✕</span></div>
+<div class="content">
+<h2>SECRET ARCHIVE</h2>
+<div class="card">
+<button onclick="reveal('file1')">FILE 001</button>
+<p id="file1" style="display:none">The system has been acting strangely...</p>
+</div>
+<div class="card">
+<button onclick="reveal('file2')">FILE 002</button>
+<p id="file2" style="display:none">Someone left a message: LOOK BEHIND THE SCREEN.</p>
+</div>
+<div class="card">
+<button onclick="reveal('file3')">FILE 003</button>
+<p id="file3" style="display:none">You found a hidden file. More secrets are coming.</p>
+</div>
+</div>
+</div>
+
+<div class="window" id="chat">
+<div class="bar">💬 CHAOS CHAT <span class="close" onclick="closeApp('chat')">✕</span></div>
+<div class="content">
+<h2>LOCAL CHAT</h2>
+<p>Talk to the computer.</p>
+<div id="messages" class="card">SYSTEM: Welcome, stranger.</div>
+<input id="chatInput" placeholder="Type a message...">
+<button onclick="sendMessage()">SEND</button>
+</div>
+</div>
+
+<div class="window" id="shop">
+<div class="bar">🛍️ CHAOS SHOP <span class="close" onclick="closeApp('shop')">✕</span></div>
+<div class="content">
+<h2>THE SHOP</h2>
+<p>Coins: <b id="coins">100</b> 🪙</p>
+<div class="card">✨ Neon Theme — 30 coins <button onclick="buy(30,'Neon Theme')">BUY</button></div>
+<div class="card">👑 Golden Crown — 50 coins <button onclick="buy(50,'Golden Crown')">BUY</button></div>
+<div class="card">👾 Alien Pet — 70 coins <button onclick="buy(70,'Alien Pet')">BUY</button></div>
+<p id="shopMessage"></p>
+</div>
+</div>
+
+<div class="window" id="profile">
+<div class="bar">👤 YOUR PROFILE <span class="close" onclick="closeApp('profile')">✕</span></div>
+<div class="content">
+<h2>PLAYER PROFILE</h2>
+<input id="username" placeholder="Choose a username">
+<button onclick="saveName()">SAVE PROFILE</button>
+<div class="card">
+<p>Username: <span id="displayName">Guest</span></p>
+<p>Coins: <span id="profileCoins">100</span> 🪙</p>
+<p>Games played: <span id="played">0</span></p>
+<p>Achievements: <span id="achievements">0</span></p>
+</div>
+</div>
+</div>
+
+<div id="notification">⚠️ Something strange happened...</div>
+
+<div id="taskbar">
+<span>💜 CHAOS.EXE</span>
+<span>🟣 SYSTEM ONLINE</span>
+<span id="clock"></span>
+</div>
+</div>
 
 <script>
-const products = [
-{name:"F1 Driver Card",price:5,description:"A collectible driver card."},
-{name:"F1 Champion Collection",price:12,description:"A special champion collection."},
-{name:"F1 Mystery Pack",price:8,description:"A surprise for collectors."},
-{name:"F1 Premium Pack",price:15,description:"A premium collector pack."},
-{name:"F1 Digital Card",price:3,description:"A digital collectible."},
-{name:"F1 Collector Bundle",price:20,description:"A bundle for collectors."}
-];
+let coins=100,clicks=0,played=0,achievements=0;
+let owned=[];
+let z=10;
 
-let cart = 0;
-
-document.getElementById("products").innerHTML = products.map((p,i)=>`
-<div class="card">
-<h3>${p.name}</h3>
-<p>${p.description}</p>
-<div class="price">$${p.price.toFixed(2)}</div>
-<button onclick="addToCart()">ADD TO CART</button>
-</div>
-`).join("");
-
-function addToCart(){
-cart++;
-document.getElementById("count").textContent=cart;
+function openApp(id){
+ const w=document.getElementById(id);
+ w.style.display='block';
+ w.style.zIndex=++z;
+ w.style.top=(70+Math.random()*100)+'px';
+ w.style.left=(120+Math.random()*100)+'px';
 }
+function closeApp(id){
+ document.getElementById(id).style.display='none';
+}
+document.querySelectorAll('.window').forEach(w=>{
+ const bar=w.querySelector('.bar');
+ let dx=0,dy=0,drag=false;
+ bar.addEventListener('mousedown',e=>{
+ drag=true;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;
+ w.style.zIndex=++z;
+ });
+ document.addEventListener('mousemove',e=>{
+ if(!drag)return;
+ w.style.left=(e.clientX-dx)+'px';
+ w.style.top=(e.clientY-dy)+'px';
+ });
+ document.addEventListener('mouseup',()=>drag=false);
+});
+
+function search(){
+ const q=document.getElementById('searchInput').value.toLowerCase();
+ const results=document.getElementById('searchResults');
+ const data={
+ chaos:'Welcome to the strange side of the internet.',
+ secret:'There are three classified files. Have you found them?',
+ computer:'Your computer is watching... just kidding.',
+ games:'Visit the Games app to play.',
+ help:'Try searching SECRET, CHAOS or COMPUTER.'
+ };
+ results.innerHTML='<div class="card">'+
+ (data[q]||'No results found. The internet is mysterious.')+'</div>';
+}
+function playGuess(){
+ const n=Number(document.getElementById('guess').value);
+ const r=Math.floor(Math.random()*10)+1;
+ const result=document.getElementById('guessResult');
+ played++;
+ if(n===r){
+ coins+=20;achievements++;
+ result.textContent='CORRECT! +20 coins! 🎉';
+ }else result.textContent='Not quite! The number was '+r+'.';
+ update();
+}
+function clickGame(){
+ clicks++;played++;
+ document.getElementById('clickCount').textContent='Clicks: '+clicks;
+ if(clicks===10){coins+=10;achievements++;alert('10 clicks! +10 coins!');}
+ update();
+}
+function reveal(id){
+ document.getElementById(id).style.display='block';
+}
+function sendMessage(){
+ const input=document.getElementById('chatInput');
+ if(!input.value.trim())return;
+ const box=document.getElementById('messages');
+ box.innerHTML+=' <br><br>YOU: '+escapeHTML(input.value);
+ box.innerHTML+='<br><br>SYSTEM: Message received.';
+ input.value='';
+ box.scrollTop=box.scrollHeight;
+}
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function buy(price,item){
+ if(coins<price){
+ document.getElementById('shopMessage').textContent='Not enough coins!';
+ return;
+ }
+ coins-=price;owned.push(item);
+ document.getElementById('shopMessage').textContent='Purchased '+item+'!';
+ update();
+}
+function saveName(){
+ const name=document.getElementById('username').value.trim();
+ if(name)document.getElementById('displayName').textContent=name;
+}
+function update(){
+ document.getElementById('coins').textContent=coins;
+ document.getElementById('profileCoins').textContent=coins;
+ document.getElementById('played').textContent=played;
+ document.getElementById('achievements').textContent=achievements;
+}
+function clock(){
+ document.getElementById('clock').textContent=new Date().toLocaleTimeString();
+}
+setInterval(clock,1000);clock();
+
+setTimeout(()=>{
+ const n=document.getElementById('notification');
+ n.style.display='block';
+ setTimeout(()=>n.style.display='none',4500);
+},12000);
 </script>
 </body>
 </html>
+
+
