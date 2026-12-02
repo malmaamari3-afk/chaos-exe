@@ -209,6 +209,7 @@ create policy "Members send direct messages" on public.direct_messages for inser
 with check (
   auth.uid() = sender_id
   and public.is_conversation_member(direct_messages.conversation_id, auth.uid())
+  and (select count(*) from public.conversation_members members where members.conversation_id = direct_messages.conversation_id) = 2
   and exists (
     select 1 from public.conversation_members recipient
     where recipient.conversation_id = direct_messages.conversation_id
@@ -225,6 +226,61 @@ with check (
       )
   )
 );
+
+-- Create or reuse a private one-to-one conversation only between accepted friends.
+-- Membership rows are created inside this SECURITY DEFINER function; clients do not
+-- receive direct INSERT permissions on conversation_members.
+create or replace function public.create_direct_conversation(target_user uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  current_user_id uuid := auth.uid();
+  conversation_id uuid;
+begin
+  if current_user_id is null then
+    raise exception 'Sign in is required';
+  end if;
+  if target_user is null or target_user = current_user_id then
+    raise exception 'Choose another user';
+  end if;
+  if not exists (
+    select 1 from public.friendships f
+    where f.user_low = least(current_user_id, target_user)
+      and f.user_high = greatest(current_user_id, target_user)
+  ) then
+    raise exception 'You must be friends before starting a private conversation';
+  end if;
+  if exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = current_user_id and b.blocked_id = target_user)
+       or (b.blocker_id = target_user and b.blocked_id = current_user_id)
+  ) then
+    raise exception 'This conversation is unavailable';
+  end if;
+
+  select c.id into conversation_id
+  from public.conversations c
+  where public.is_conversation_member(c.id, current_user_id)
+    and public.is_conversation_member(c.id, target_user)
+    and (select count(*) from public.conversation_members m where m.conversation_id = c.id) = 2
+  order by c.created_at desc
+  limit 1;
+
+  if conversation_id is null then
+    insert into public.conversations default values returning id into conversation_id;
+    insert into public.conversation_members(conversation_id, user_id)
+    values (conversation_id, current_user_id), (conversation_id, target_user);
+  end if;
+
+  return conversation_id;
+end;
+$;
+
+revoke all on function public.create_direct_conversation(uuid) from public;
+grant execute on function public.create_direct_conversation(uuid) to authenticated;
 
 -- Public chat: authenticated members only; moderation can hide content.
 drop policy if exists "Read visible public messages" on public.public_messages;
