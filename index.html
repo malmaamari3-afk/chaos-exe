@@ -90,7 +90,27 @@ MESSAGE: 041709</div><p>Search this six-digit code in CHAOS Search to unlock the
  <div id="notification">⚠ Something strange happened...</div>
  <div id="taskbar"><span>💜 CHAOS.EXE</span><span id="status">🟣 SYSTEM ONLINE</span><span id="clock"></span></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('chatStatus').textContent='Could not load the chat library. Check your connection and refresh.'"></script>
+<script>
+(function(){
+  function loadFallback(){
+    if(window.supabase) return;
+    var fallback=document.createElement("script");
+    fallback.src="https://unpkg.com/@supabase/supabase-js@2";
+    fallback.onload=function(){
+      if(!window.supabase) document.getElementById("chatStatus").textContent="Chat library failed to initialize. Please refresh.";
+    };
+    fallback.onerror=function(){
+      document.getElementById("chatStatus").textContent="Both chat library links failed to load. Try another network or disable content blocking for this page.";
+    };
+    document.head.appendChild(fallback);
+  }
+  var primary=document.createElement("script");
+  primary.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  primary.onload=function(){ if(!window.supabase) loadFallback(); };
+  primary.onerror=loadFallback;
+  document.head.appendChild(primary);
+})();
+</script>
 <script>
 const defaults={coins:100,clicks:0,played:0,achievements:0,owned:[],name:"Guest",files:[],behind:false,signal:false,clickReward:false};
 let state;
