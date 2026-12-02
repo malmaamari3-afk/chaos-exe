@@ -104,6 +104,21 @@ alter table public.public_messages enable row level security;
 alter table public.user_blocks enable row level security;
 alter table public.user_reports enable row level security;
 alter table public.case_progress enable row level security;
+-- Keep reports attached to real chat messages when a message is reported.
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'user_reports_message_id_fkey'
+      and conrelid = 'public.user_reports'::regclass
+  ) then
+    alter table public.user_reports
+      add constraint user_reports_message_id_fkey
+      foreign key (message_id) references public.public_messages(id) on delete set null;
+  end if;
+end;
+$;
+
 alter table public.game_scores enable row level security;
 
 -- SECURITY DEFINER helpers avoid recursive RLS checks on conversation membership.
