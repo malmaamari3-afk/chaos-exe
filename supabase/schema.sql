@@ -334,9 +334,41 @@ create policy "Users create their own blocks" on public.user_blocks for insert t
 drop policy if exists "Users remove their own blocks" on public.user_blocks;
 create policy "Users remove their own blocks" on public.user_blocks for delete to authenticated using (auth.uid() = blocker_id);
 drop policy if exists "Users submit reports" on public.user_reports;
-create policy "Users submit reports" on public.user_reports for insert to authenticated with check (auth.uid() = reporter_id);
+create policy "Users submit reports" on public.user_reports for insert to authenticated
+with check (
+  auth.uid() = reporter_id
+  and status = 'open'
+  and (reported_user_id is null or reported_user_id <> auth.uid())
+  and (reported_user_id is not null or message_id is not null)
+);
 drop policy if exists "Users view their reports" on public.user_reports;
 create policy "Users view their reports" on public.user_reports for select to authenticated using (auth.uid() = reporter_id);
+
+-- Server-controlled report timestamps and a small anti-spam cooldown.
+create or replace function public.enforce_report_cooldown()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  new.created_at := now();
+  if exists (
+    select 1 from public.user_reports r
+    where r.reporter_id = new.reporter_id
+      and r.created_at > now() - interval '30 seconds'
+  ) then
+    raise exception 'Please wait before submitting another report';
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function public.enforce_report_cooldown() from public;
+drop trigger if exists user_report_cooldown on public.user_reports;
+create trigger user_report_cooldown
+before insert on public.user_reports
+for each row execute function public.enforce_report_cooldown();
 
 -- Personal progress and scores.
 drop policy if exists "Users manage their own case progress" on public.case_progress;
@@ -352,6 +384,7 @@ create index if not exists public_messages_created_idx on public.public_messages
 create index if not exists friend_requests_receiver_status_idx on public.friend_requests(receiver_id, status, created_at desc);
 create index if not exists friend_requests_sender_status_idx on public.friend_requests(sender_id, status, created_at desc);
 create index if not exists game_scores_user_game_created_idx on public.game_scores(user_id, game_code, created_at desc);
+create index if not exists user_reports_status_created_idx on public.user_reports(status, created_at desc);
 
 -- Never expose service-role keys in the browser. Configure storage policies separately
 -- before enabling avatar uploads. Add moderator-only server-side tools before public launch.
