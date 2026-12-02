@@ -1,0 +1,25 @@
+name: CHAOS.EXE rebuild checks
+
+on:
+  push:
+    branches: [chaos-rebuild]
+  pull_request:
+    branches: [chaos-rebuild]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check
+        run: npm run check
+      - name: Build production app
+        run: npm run build
