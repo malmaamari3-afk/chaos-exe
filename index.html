@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORMULA VAULT</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#080b13;
+  color:white;
+}
+header {
+  padding:25px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #252b39;
+}
+.logo {font-size:25px;font-weight:900;letter-spacing:3px;color:#e8bd65;}
+nav a {color:white;text-decoration:none;margin-left:20px;}
+.hero {padding:100px 8%;text-align:center;background:linear-gradient(135deg,#101b32,#080b13);}
+.hero h1 {font-size:65px;margin:0;color:#e8bd65;}
+.hero p {color:#aaa;font-size:18px;}
+button {
+  background:#e8bd65;color:#080b13;border:0;
+  padding:14px 25px;border-radius:5px;
+  font-weight:bold;cursor:pointer;
+}
+section {padding:55px 8%;}
+h2 {color:#e8bd65;}
+.products {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;}
+.card {background:#151c2b;padding:25px;border:1px solid #30394b;border-radius:10px;}
+.card h3 {margin-top:0;}
+.price {color:#e8bd65;font-size:22px;}
+footer {padding:35px;text-align:center;color:#888;border-top:1px solid #252b39;}
+#cart {position:fixed;right:20px;bottom:20px;background:#e8bd65;color:#080b13;padding:15px;border-radius:50px;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">FORMULA VAULT</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#shop">Shop</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>FORMULA VAULT</h1>
+<p>THE HOME OF FORMULA ONE COLLECTING.</p>
+<p>Discover. Collect. Trade.</p>
+<button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">EXPLORE COLLECTION</button>
+</div>
+
+<section id="shop">
+<h2>THE COLLECTION</h2>
+<div class="products" id="products"></div>
+</section>
+
+<section id="about">
+<h2>ABOUT FORMULA VAULT</h2>
+<p>A destination for Formula One collectors worldwide. Discover cards, build your collection and celebrate motorsport.</p>
+</section>
+
+<footer>FORMULA VAULT © 2026 · BUILT FOR COLLECTORS</footer>
+
+<div id="cart">🛒 Cart: <span id="count">0</span></div>
+
+<script>
+const products = [
+{name:"F1 Driver Card",price:5,description:"A collectible driver card."},
+{name:"F1 Champion Collection",price:12,description:"A special champion collection."},
+{name:"F1 Mystery Pack",price:8,description:"A surprise for collectors."},
+{name:"F1 Premium Pack",price:15,description:"A premium collector pack."},
+{name:"F1 Digital Card",price:3,description:"A digital collectible."},
+{name:"F1 Collector Bundle",price:20,description:"A bundle for collectors."}
+];
+
+let cart = 0;
+
+document.getElementById("products").innerHTML = products.map((p,i)=>`
+<div class="card">
+<h3>${p.name}</h3>
+<p>${p.description}</p>
+<div class="price">$${p.price.toFixed(2)}</div>
+<button onclick="addToCart()">ADD TO CART</button>
+</div>
+`).join("");
+
+function addToCart(){
+cart++;
+document.getElementById("count").textContent=cart;
+}
+</script>
+</body>
+</html>
