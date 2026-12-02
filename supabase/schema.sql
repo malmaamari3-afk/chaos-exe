@@ -297,6 +297,31 @@ drop policy if exists "Send public messages" on public.public_messages;
 create policy "Send public messages" on public.public_messages for insert to authenticated
 with check (auth.uid() = user_id and moderation_status = 'visible');
 
+-- Basic database-level public chat rate limit: one post per account every 4 seconds.
+-- This is an anti-spam floor, not a replacement for moderation or abuse review.
+create or replace function public.enforce_public_message_cooldown()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if exists (
+    select 1 from public.public_messages m
+    where m.user_id = new.user_id
+      and m.created_at > now() - interval '4 seconds'
+  ) then
+    raise exception 'Please wait a few seconds before sending another message';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists public_message_cooldown on public.public_messages;
+create trigger public_message_cooldown
+before insert on public.public_messages
+for each row execute function public.enforce_public_message_cooldown();
+
 -- Blocking and reporting.
 drop policy if exists "Users view blocks they created" on public.user_blocks;
 create policy "Users view blocks they created" on public.user_blocks for select to authenticated using (auth.uid() = blocker_id);
