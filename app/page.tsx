@@ -266,7 +266,7 @@ export default function Home() {
     { title: "Pattern hunter", detail: "Reach Memory Grid round 5", unlocked: bestMemoryRound >= 5 },
     { title: "Game explorer", detail: "Start your first game", unlocked: gamesPlayed >= 1 },
     { title: "Case collector", detail: "Solve 3 mystery cases", unlocked: solvedCases.length >= 3 },
-    { title: "Archive complete", detail: "Solve all 7 current cases", unlocked: solvedCases.length >= 7 },
+    { title: "Archive complete", detail: "Solve all 8 current cases", unlocked: solvedCases.length >= 8 },
     { title: "Neon survivor", detail: "Reach a Drift score of 5", unlocked: bestDriftScore >= 5 },
     { title: "Sequence master", detail: "Get 10 Logic Pulse answers correct in one run", unlocked: bestPulseScore >= 10 },
     { title: "Zero Hour", detail: "Solve the final archive dossier", unlocked: finalDossierSolved },
