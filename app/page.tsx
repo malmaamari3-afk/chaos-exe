@@ -39,6 +39,13 @@ export default function Home() {
   const [profileName, setProfileName] = useState("NEW_OPERATOR");
   const [bio, setBio] = useState("Exploring the unknown.");
   const [editing, setEditing] = useState(false);
+  const [memorySequence, setMemorySequence] = useState<number[]>([]);
+  const [memoryInput, setMemoryInput] = useState<number[]>([]);
+  const [memoryShowing, setMemoryShowing] = useState(false);
+  const [memoryPlaying, setMemoryPlaying] = useState(false);
+  const [memoryMessage, setMemoryMessage] = useState("Press start to play.");
+  const [memoryRound, setMemoryRound] = useState(1);
+  const [memoryLit, setMemoryLit] = useState<number[]>([]);
 
   useEffect(() => {
     const saved = localStorage.getItem("chaos-exe-profile");
@@ -62,6 +69,27 @@ export default function Home() {
   const matchingGames = games.filter(g => `${g.name} ${g.genre} ${g.description}`.toLowerCase().includes(query));
 
   const go = (id: Section) => { setSection(id); setMobileOpen(false); setNotice(""); };
+
+  const startMemory = () => {
+    const next = Array.from({ length: 3 }, () => Math.floor(Math.random() * 9));
+    setMemorySequence(next); setMemoryInput([]); setMemoryLit(next); setMemoryShowing(true);
+    setMemoryPlaying(true); setMemoryRound(1); setMemoryMessage("Memorise the glowing squares...");
+    window.setTimeout(() => { setMemoryLit([]); setMemoryShowing(false); setMemoryMessage("Your turn — repeat the pattern."); }, 1400);
+  };
+
+  const tapMemory = (cell: number) => {
+    if (!memoryPlaying || memoryShowing) return;
+    const next = [...memoryInput, cell]; setMemoryInput(next);
+    if (memorySequence[next.length - 1] !== cell) {
+      setMemoryPlaying(false); setMemoryMessage("Not quite! Press restart to try again."); return;
+    }
+    if (next.length === memorySequence.length) {
+      const extended = [...memorySequence, Math.floor(Math.random() * 9)];
+      setMemorySequence(extended); setMemoryInput([]); setMemoryRound(r => r + 1);
+      setMemoryLit(extended); setMemoryShowing(true); setMemoryMessage("Correct! Memorise the longer pattern.");
+      window.setTimeout(() => { setMemoryLit([]); setMemoryShowing(false); setMemoryMessage("Your turn — repeat the pattern."); }, 1400);
+    }
+  };
   const title = nav.find(n => n.id === section)?.label ?? "Overview";
 
   const comingSoon = (feature: string) => setNotice(feature + " will be connected when the secure account and database layer is installed. Nothing is being faked.");
@@ -102,7 +130,7 @@ export default function Home() {
 
           {section === "cases" && <><div className="page-intro"><div className="eyebrow">ARCHIVE // ACCESS LEVEL 01</div><h1>The mystery <em>files.</em></h1><p>Every file is a piece of something bigger. Read carefully. Nothing is here by accident.</p></div><div className="archive-toolbar"><span><FolderLock size={16}/> 03 FILES INDEXED</span><span className="muted">SORT: NEWEST FIRST</span></div><div className="case-grid">{cases.map((c,i) => <button key={c.code} className="archive-card" onClick={() => comingSoon(c.title + " case content")}><div className="archive-card-top"><span className={`file-icon ${c.color}`}><FolderLock size={19}/></span><span className={`case-status ${c.status === "LOCKED" ? "locked" : ""}`}>{c.status === "LOCKED" ? <><LockKeyhole size={11}/> LOCKED</> : c.status}</span></div><div className="eyebrow">{c.code} / {c.type}</div><h3>{c.title}</h3><p>{i === 0 ? "A signal appears at the same time every night. Nobody can identify its source." : i === 1 ? "A floor appears on three building plans. The building only has four floors." : "A timestamp is appearing in files created years apart."}</p><div className="archive-bottom"><span>{c.level}</span><ArrowUpRight size={17}/></div></button>)}</div><div className="coming-panel"><Sparkles size={18}/><div><b>The archive is expanding.</b><p>More interconnected cases, evidence files and multi-stage secrets are being prepared.</p></div></div></>}
 
-          {section === "games" && <><div className="page-intro"><div className="eyebrow">PLAY // COMPETE // UNLOCK</div><h1>Game <em>vault.</em></h1><p>A growing collection of proper games. Your scores and progress will be saved to your account once accounts are connected.</p></div><div className="game-grid">{games.map(g => <button key={g.name} className="game-card" onClick={() => comingSoon(g.name + " playable build")}><div className={`game-art ${g.tone}`}><span>{g.symbol}</span><div className="game-art-grid"/></div><div className="game-card-body"><div className="eyebrow">{g.genre}</div><h3>{g.name}</h3><p>{g.description}</p><div className="game-launch">OPEN GAME <ArrowUpRight size={15}/></div></div></button>)}</div><div className="coming-panel"><Gamepad2 size={18}/><div><b>This is the start, not the whole library.</b><p>Games will be added as complete playable experiences, not fake launch buttons.</p></div></div></>}
+          {section === "games" && <><div className="page-intro"><div className="eyebrow">PLAY // COMPETE // UNLOCK</div><h1>Game <em>vault.</em></h1><p>A growing collection of proper games. Your scores and progress will be saved to your account once accounts are connected.</p></div><div className="game-grid">{games.map(g => <button key={g.name} className="game-card" onClick={() => g.name === "Memory Grid" ? startMemory() : comingSoon(g.name + " playable build")}><div className={`game-art ${g.tone}`}><span>{g.symbol}</span><div className="game-art-grid"/></div><div className="game-card-body"><div className="eyebrow">{g.genre}</div><h3>{g.name}</h3><p>{g.description}</p><div className="game-launch">OPEN GAME <ArrowUpRight size={15}/></div></div></button>)}</div><div className="panel" style={{marginTop:24}}><div className="panel-head"><div><div className="eyebrow">PLAYABLE MINI-GAME</div><h3>Memory Grid</h3></div><span className="muted">ROUND {memoryRound}</span></div><p>{memoryMessage}</p><div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(64px,92px))",gap:10,justifyContent:"center",padding:18}}>{Array.from({length:9},(_,i)=><button key={i} aria-label={`Grid square ${i+1}`} onClick={()=>tapMemory(i)} style={{height:76,borderRadius:12,border:"1px solid #51446f",background:memoryLit.includes(i)?"#e879f9":"#171326",boxShadow:memoryLit.includes(i)?"0 0 22px #d946ef":"none",color:"white",fontSize:20,cursor:"pointer"}}>{memoryLit.includes(i)?"✦":""}</button>)}</div><div style={{display:"flex",justifyContent:"center",gap:12,alignItems:"center"}}><button className="primary-btn" onClick={startMemory}> {memoryPlaying?"Restart":"Start game"} <ArrowUpRight size={15}/></button><span className="muted small">{memoryInput.length}/{memorySequence.length} matched</span></div></div><div className="coming-panel"><Gamepad2 size={18}/><div><b>This is the start, not the whole library.</b><p>Games will be added as complete playable experiences, not fake launch buttons.</p></div></div></>}
 
           {section === "community" && <><div className="page-intro"><div className="eyebrow">THE PEOPLE BEHIND THE SCREENS</div><h1>Community <em>hub.</em></h1><p>Meet other investigators, share discoveries and build your own corner of the network.</p></div><div className="community-grid"><div className="panel community-panel"><div className="community-icon"><Users/></div><h3>Find your people</h3><p>Friend requests, friend lists and profiles will live here.</p><button className="secondary-btn" onClick={() => comingSoon("Friends and friend requests")}>Friends <ChevronRight size={15}/></button></div><div className="panel community-panel"><div className="community-icon cyan"><MessageCircle/></div><h3>Public lounge</h3><p>A moderated public chat with reporting, blocking and safety controls.</p><button className="secondary-btn" onClick={() => comingSoon("Public chat")}>Open lounge <ChevronRight size={15}/></button></div></div><div className="safety-note"><ShieldCheck size={18}/><span>Community features will include moderation, reporting and blocking before public launch.</span></div></>}
 
