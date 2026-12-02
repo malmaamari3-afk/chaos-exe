@@ -80,6 +80,7 @@ export default function Home() {
   const [mazeActive, setMazeActive] = useState(false);
   const [mazeWon, setMazeWon] = useState(false);
   const [mazeMessage, setMazeMessage] = useState("Navigate the grid. Reach the exit without stepping into a locked cell.");
+  const [progressLoaded, setProgressLoaded] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("chaos-exe-profile");
@@ -106,11 +107,13 @@ export default function Home() {
         if (typeof savedProgress.bestDriftScore === "number" && Number.isFinite(savedProgress.bestDriftScore)) setBestDriftScore(Math.max(0, savedProgress.bestDriftScore));
       } catch { localStorage.removeItem("chaos-exe-progress"); }
     }
+    setProgressLoaded(true);
   }, []);
 
   useEffect(() => {
+    if (!progressLoaded) return;
     localStorage.setItem("chaos-exe-progress", JSON.stringify({ solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore }));
-  }, [solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore]);
+  }, [progressLoaded, solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore]);
 
   const saveProfile = () => {
     localStorage.setItem("chaos-exe-profile", JSON.stringify({ name: profileName, bio, avatar: avatarUrl }));
