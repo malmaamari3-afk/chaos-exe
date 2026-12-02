@@ -113,12 +113,12 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.conversation_members
     where conversation_id = target_conversation and user_id = target_user
   );
-$;
+$$;
 
 revoke all on function public.is_conversation_member(uuid, uuid) from public;
 grant execute on function public.is_conversation_member(uuid, uuid) to authenticated;
@@ -151,7 +151,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   if old.status = 'pending' and new.status = 'accepted' then
     insert into public.friendships(user_low,user_high)
@@ -160,7 +160,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists friend_request_acceptance on public.friend_requests;
 create trigger friend_request_acceptance
@@ -173,7 +173,7 @@ create or replace function public.protect_friend_request_fields()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if new.id <> old.id
      or new.sender_id <> old.sender_id
@@ -186,7 +186,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists protect_friend_request_fields on public.friend_requests;
 create trigger protect_friend_request_fields
@@ -235,7 +235,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   current_user_id uuid := auth.uid();
   conversation_id uuid;
@@ -277,7 +277,7 @@ begin
 
   return conversation_id;
 end;
-$;
+$$;
 
 revoke all on function public.create_direct_conversation(uuid) from public;
 grant execute on function public.create_direct_conversation(uuid) to authenticated;
@@ -304,7 +304,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   -- Ignore client-supplied timestamps so the cooldown cannot be bypassed.
   new.created_at := now();
@@ -317,7 +317,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.enforce_public_message_cooldown() from public;
 
