@@ -134,7 +134,6 @@ export default function Home() {
     setPulseOptions(options.slice(0, 4));
     setPulseMessage("Find the missing number in the sequence.");
     setPulseActive(true);
-    setGamesPlayed(value => value + 1);
   };
   const answerPulse = (value: number) => {
     if (!pulseActive) return;
@@ -142,7 +141,6 @@ export default function Home() {
       setPulseScore(score => score + 1);
       setPulseMessage("Correct. The pattern continues — next sequence!");
       startPulse();
-      setPulseScore(score => score + 1);
     } else {
       setPulseMessage("Not quite. Look at the difference between each number, then try again.");
     }
