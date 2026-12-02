@@ -125,7 +125,11 @@ export default function Home() {
     localStorage.setItem("chaos-exe-progress", JSON.stringify({ solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore, bestPulseScore }));
   }, [progressLoaded, solvedCases, gamesPlayed, bestMemoryRound, bestDriftScore, bestPulseScore]);
 
-  const startPulse = (message = "Find the missing number in the sequence.") => {
+  const startPulse = (message = "Find the missing number in the sequence.", continuing = false) => {
+    if (!continuing) {
+      setPulseScore(0);
+      setGamesPlayed(value => value + 1);
+    }
     const start = 2 + Math.floor(Math.random() * 8);
     const step = 2 + Math.floor(Math.random() * 9);
     const sequence = [start, start + step, start + step * 2, start + step * 3];
@@ -144,7 +148,7 @@ export default function Home() {
       const nextScore = pulseScore + 1;
       setPulseScore(nextScore);
       setBestPulseScore(best => Math.max(best, nextScore));
-      startPulse("Correct! New sequence — keep the streak going.");
+      startPulse("Correct! New sequence — keep the streak going.", true);
     } else {
       setPulseMessage("Not quite. Look at the difference between each number, then try again.");
     }
