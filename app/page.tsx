@@ -183,7 +183,7 @@ export default function Home() {
     { title: "Sequence master", detail: "Get 10 Logic Pulse answers correct in one run", unlocked: bestPulseScore >= 10 }
   ];
   const unlockedAchievements = achievements.filter(item => item.unlocked);
-  const operatorXp = solvedCases.length * 100 + gamesPlayed * 20 + bestMemoryRound * 15 + bestDriftScore * 10 + unlockedAchievements.length * 75;
+  const operatorXp = solvedCases.length * 100 + gamesPlayed * 20 + bestMemoryRound * 15 + bestDriftScore * 10 + bestPulseScore * 8 + unlockedAchievements.length * 75;
   const operatorRank = operatorXp >= 1200 ? "ELITE" : operatorXp >= 700 ? "SPECIALIST" : operatorXp >= 300 ? "OPERATIVE" : "RECRUIT";
   const nextRankXp = operatorXp >= 1200 ? 1200 : operatorXp >= 700 ? 1200 : operatorXp >= 300 ? 700 : 300;
   const currentRankFloor = operatorXp >= 1200 ? 1200 : operatorXp >= 700 ? 700 : operatorXp >= 300 ? 300 : 0;
