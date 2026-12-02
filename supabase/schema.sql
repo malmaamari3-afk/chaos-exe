@@ -105,7 +105,7 @@ alter table public.user_blocks enable row level security;
 alter table public.user_reports enable row level security;
 alter table public.case_progress enable row level security;
 -- Keep reports attached to real chat messages when a message is reported.
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -117,7 +117,7 @@ begin
       foreign key (message_id) references public.public_messages(id) on delete set null;
   end if;
 end;
-$;
+$$;
 
 alter table public.game_scores enable row level security;
 
@@ -166,7 +166,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   new.created_at := now();
   if exists (
@@ -193,7 +193,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.guard_friend_request_insert() from public;
 drop trigger if exists guard_friend_request_insert on public.friend_requests;
@@ -418,7 +418,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.enforce_report_cooldown() from public;
 drop trigger if exists user_report_cooldown on public.user_reports;
