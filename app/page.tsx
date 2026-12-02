@@ -1,0 +1,96 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Activity, Search, Compass, FolderLock, Gamepad2, Users, MessageCircle,
+  Trophy, Settings, Bell, ChevronRight, LockKeyhole, Sparkles, Menu, X,
+  ArrowUpRight, Terminal, Radio, UserRound, Plus, ShieldCheck
+} from "lucide-react";
+
+type Section = "overview" | "discover" | "cases" | "games" | "community" | "messages" | "profile";
+
+const nav: { id: Section; label: string; icon: typeof Compass; tag?: string }[] = [
+  { id: "overview", label: "Overview", icon: Activity },
+  { id: "discover", label: "Explore", icon: Compass },
+  { id: "cases", label: "Mystery files", icon: FolderLock, tag: "07" },
+  { id: "games", label: "Game vault", icon: Gamepad2 },
+  { id: "community", label: "Community", icon: Users },
+  { id: "messages", label: "Messages", icon: MessageCircle },
+  { id: "profile", label: "My profile", icon: UserRound }
+];
+
+const cases = [
+  { code: "CASE_001", title: "The Vanishing Frequency", level: "CLASSIFIED", type: "AUDIO / SIGNAL", color: "pink", status: "OPEN" },
+  { code: "CASE_002", title: "Room 0 Never Existed", level: "RESTRICTED", type: "ARCHITECTURE", color: "cyan", status: "OPEN" },
+  { code: "CASE_003", title: "The 3:17 Protocol", level: "CLASSIFIED", type: "TIMELINE", color: "violet", status: "LOCKED" }
+];
+
+const games = [
+  { name: "Signal Lost", genre: "PUZZLE / LOGIC", symbol: "⌁", tone: "pink", description: "Trace a broken transmission through an abandoned network." },
+  { name: "Neon Drift", genre: "ARCADE / RACING", symbol: "↗", tone: "cyan", description: "A fast, precision-based neon driving challenge." },
+  { name: "Memory Grid", genre: "STRATEGY", symbol: "▦", tone: "violet", description: "Read the pattern. Remember the sequence. Beat the grid." }
+];
+
+export default function Home() {
+  const [section, setSection] = useState<Section>("overview");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [notice, setNotice] = useState("");
+  const [profileName, setProfileName] = useState("NEW_OPERATOR");
+  const [bio, setBio] = useState("Exploring the unknown.");
+  const [editing, setEditing] = useState(false);
+
+  const go = (id: Section) => { setSection(id); setMobileOpen(false); setNotice(""); };
+  const title = nav.find(n => n.id === section)?.label ?? "Overview";
+
+  const comingSoon = (feature: string) => setNotice(feature + " will be connected when the secure account and database layer is installed. Nothing is being faked.");
+
+  return (
+    <main className="shell">
+      <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`}>
+        <div className="brand"><div className="brand-mark">C<span>.</span></div><div><b>CHAOS<span>.EXE</span></b><small>THE UNOFFICIAL NETWORK</small></div><button className="mobile-close icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button></div>
+        <div className="workspace"><span className="online-dot"/> NETWORK STATUS <b>INITIALISING</b></div>
+        <div className="nav-label">WORKSPACE</div>
+        <nav>{nav.map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => go(item.id)} className={`nav-item ${section === item.id ? "active" : ""}`}><Icon size={18}/><span>{item.label}</span>{item.tag && <small>{item.tag}</small>}</button>; })}</nav>
+        <div className="sidebar-bottom"><div className="secure-card"><div className="secure-icon"><ShieldCheck size={17}/></div><b>Private by design</b><p>Account security and community controls are part of the build.</p></div><div className="version"><span>BUILD 0.1.0</span><span>© CHAOS.EXE</span></div></div>
+      </aside>
+
+      {mobileOpen && <button className="scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation"/>}
+
+      <section className="main-area">
+        <header className="topbar"><button className="mobile-menu icon-btn" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div className="breadcrumb">CHAOS.EXE <span>/</span> <b>{title.toUpperCase()}</b></div><div className="top-actions"><div className="status-pill"><span className="online-dot"/> SYSTEM ONLINE</div><button className="icon-btn" onClick={() => comingSoon("Notifications")} aria-label="Notifications"><Bell size={18}/></button><button className="avatar-mini" onClick={() => go("profile")}>N</button></div></header>
+
+        <div className="content">
+          {notice && <div className="notice"><LockKeyhole size={16}/><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss"><X size={16}/></button></div>}
+
+          {section === "overview" && <>
+            <div className="hero"><div className="hero-glow"/><div className="eyebrow"><span className="pulse"/> YOUR NEXT OBSESSION STARTS HERE</div><h1>ENTER THE<br/><em>UNKNOWN.</em></h1><p>A strange corner of the internet. Find hidden files, crack mysteries, play games and explore a world that keeps expanding.</p><div className="hero-actions"><button className="primary-btn" onClick={() => go("cases")}>Explore mysteries <ArrowUpRight size={17}/></button><button className="secondary-btn" onClick={() => go("games")}>Enter game vault <Gamepad2 size={17}/></button></div><div className="hero-code">SYS://CHAOS-NET <span>•</span> ACCESS LEVEL: GUEST</div><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-symbol">C<span>_</span></div></div>
+
+            <div className="section-heading"><div><div className="eyebrow">YOUR PORTAL</div><h2>Pick your next move</h2></div><span className="muted">01 — 04</span></div>
+            <div className="feature-grid">
+              <button className="feature-card" onClick={() => go("cases")}><div className="feature-top"><span className="feature-icon pink"><FolderLock size={20}/></span><span className="arrow"><ArrowUpRight size={17}/></span></div><h3>Crack the mysteries</h3><p>Investigate strange cases, connect clues and uncover what is hidden.</p><div className="feature-foot">MYSTERY ARCHIVE <span>→</span></div></button>
+              <button className="feature-card" onClick={() => go("games")}><div className="feature-top"><span className="feature-icon cyan"><Gamepad2 size={20}/></span><span className="arrow"><ArrowUpRight size={17}/></span></div><h3>Enter the game vault</h3><p>Discover challenges, puzzles and games built for the network.</p><div className="feature-foot">GAME LIBRARY <span>→</span></div></button>
+              <button className="feature-card" onClick={() => go("discover")}><div className="feature-top"><span className="feature-icon violet"><Search size={20}/></span><span className="arrow"><ArrowUpRight size={17}/></span></div><h3>Search the network</h3><p>Look for files, topics and discoveries across CHAOS.EXE.</p><div className="feature-foot">NETWORK SEARCH <span>→</span></div></button>
+              <button className="feature-card" onClick={() => go("community")}><div className="feature-top"><span className="feature-icon green"><Users size={20}/></span><span className="arrow"><ArrowUpRight size={17}/></span></div><h3>Find your people</h3><p>Build a profile, make friends and join the community safely.</p><div className="feature-foot">COMMUNITY HUB <span>→</span></div></button>
+            </div>
+
+            <div className="lower-grid"><div className="panel"><div className="panel-head"><div><div className="eyebrow">RECENTLY DISCOVERED</div><h3>Featured case files</h3></div><button className="text-btn" onClick={() => go("cases")}>View archive <ChevronRight size={15}/></button></div>{cases.slice(0,2).map(c => <button className="case-row" key={c.code} onClick={() => go("cases")}><div className={`file-icon ${c.color}`}><FolderLock size={18}/></div><div className="case-info"><b>{c.title}</b><small>{c.code} · {c.type}</small></div><span className={`case-status ${c.status === "LOCKED" ? "locked" : ""}`}>{c.status}</span><ChevronRight size={16} className="row-chevron"/></button>)}</div><div className="panel signal-panel"><div className="eyebrow">NETWORK ACTIVITY</div><div className="signal-number">07<span>+</span></div><h3>Signals detected</h3><p>More discoveries are waiting beyond the surface.</p><div className="signal-bars"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div><div className="signal-foot"><Radio size={14}/> LIVE FEED CONNECTS IN A FUTURE UPDATE</div></div></div>
+          </>}
+
+          {section === "discover" && <><div className="page-intro"><div className="eyebrow">FIND SOMETHING STRANGE</div><h1>Explore <em>the network.</em></h1><p>Search across CHAOS.EXE. Full web search will be connected through a secure search service.</p></div><div className="search-box"><Search size={20}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search cases, games and discoveries..."/><kbd>ENTER</kbd></div><div className="panel"><div className="panel-head"><h3>Explore categories</h3><span className="muted">SELECT A DESTINATION</span></div><div className="category-list"><button onClick={() => go("cases")}><FolderLock/><span><b>Mystery archive</b><small>Cases, evidence and hidden files</small></span><ChevronRight/></button><button onClick={() => go("games")}><Gamepad2/><span><b>Game vault</b><small>Games and challenges</small></span><ChevronRight/></button><button onClick={() => comingSoon("Web-wide search")}><Search/><span><b>Web-wide search</b><small>External search integration</small></span><LockKeyhole/></button></div></div></>}
+
+          {section === "cases" && <><div className="page-intro"><div className="eyebrow">ARCHIVE // ACCESS LEVEL 01</div><h1>The mystery <em>files.</em></h1><p>Every file is a piece of something bigger. Read carefully. Nothing is here by accident.</p></div><div className="archive-toolbar"><span><FolderLock size={16}/> 03 FILES INDEXED</span><span className="muted">SORT: NEWEST FIRST</span></div><div className="case-grid">{cases.map((c,i) => <button key={c.code} className="archive-card" onClick={() => comingSoon(c.title + " case content")}><div className="archive-card-top"><span className={`file-icon ${c.color}`}><FolderLock size={19}/></span><span className={`case-status ${c.status === "LOCKED" ? "locked" : ""}`}>{c.status === "LOCKED" ? <><LockKeyhole size={11}/> LOCKED</> : c.status}</span></div><div className="eyebrow">{c.code} / {c.type}</div><h3>{c.title}</h3><p>{i === 0 ? "A signal appears at the same time every night. Nobody can identify its source." : i === 1 ? "A floor appears on three building plans. The building only has four floors." : "A timestamp is appearing in files created years apart."}</p><div className="archive-bottom"><span>{c.level}</span><ArrowUpRight size={17}/></div></button>)}</div><div className="coming-panel"><Sparkles size={18}/><div><b>The archive is expanding.</b><p>More interconnected cases, evidence files and multi-stage secrets are being prepared.</p></div></div></>}
+
+          {section === "games" && <><div className="page-intro"><div className="eyebrow">PLAY // COMPETE // UNLOCK</div><h1>Game <em>vault.</em></h1><p>A growing collection of proper games. Your scores and progress will be saved to your account once accounts are connected.</p></div><div className="game-grid">{games.map(g => <button key={g.name} className="game-card" onClick={() => comingSoon(g.name + " playable build")}><div className={`game-art ${g.tone}`}><span>{g.symbol}</span><div className="game-art-grid"/></div><div className="game-card-body"><div className="eyebrow">{g.genre}</div><h3>{g.name}</h3><p>{g.description}</p><div className="game-launch">OPEN GAME <ArrowUpRight size={15}/></div></div></button>)}</div><div className="coming-panel"><Gamepad2 size={18}/><div><b>This is the start, not the whole library.</b><p>Games will be added as complete playable experiences, not fake launch buttons.</p></div></div></>}
+
+          {section === "community" && <><div className="page-intro"><div className="eyebrow">THE PEOPLE BEHIND THE SCREENS</div><h1>Community <em>hub.</em></h1><p>Meet other investigators, share discoveries and build your own corner of the network.</p></div><div className="community-grid"><div className="panel community-panel"><div className="community-icon"><Users/></div><h3>Find your people</h3><p>Friend requests, friend lists and profiles will live here.</p><button className="secondary-btn" onClick={() => comingSoon("Friends and friend requests")}>Friends <ChevronRight size={15}/></button></div><div className="panel community-panel"><div className="community-icon cyan"><MessageCircle/></div><h3>Public lounge</h3><p>A moderated public chat with reporting, blocking and safety controls.</p><button className="secondary-btn" onClick={() => comingSoon("Public chat")}>Open lounge <ChevronRight size={15}/></button></div></div><div className="safety-note"><ShieldCheck size={18}/><span>Community features will include moderation, reporting and blocking before public launch.</span></div></>}
+
+          {section === "messages" && <><div className="page-intro"><div className="eyebrow">PRIVATE CHANNELS</div><h1>Your <em>messages.</em></h1><p>Private conversations with accepted friends. Only you and the people in a conversation will be able to read it.</p></div><div className="empty-state"><div className="empty-icon"><MessageCircle size={25}/></div><h3>No conversations yet</h3><p>Messaging unlocks when accounts and friend connections are ready.</p><button className="primary-btn" onClick={() => go("community")}>Go to community <ArrowUpRight size={16}/></button></div></>}
+
+          {section === "profile" && <><div className="page-intro"><div className="eyebrow">YOUR IDENTITY // OPERATOR PROFILE</div><h1>Your <em>profile.</em></h1><p>Make this corner of CHAOS.EXE yours.</p></div><div className="profile-layout"><div className="panel profile-card"><div className="profile-cover"><div className="profile-avatar">N</div></div><div className="profile-details">{editing ? <><label>Display name<input value={profileName} onChange={e => setProfileName(e.target.value)} maxLength={24}/></label><label>Bio<textarea value={bio} onChange={e => setBio(e.target.value)} maxLength={120}/></label><button className="primary-btn" onClick={() => {setEditing(false); comingSoon("Profile changes are currently saved only in this preview. Account sync is not connected yet.");}}>Save preview <Plus size={15}/></button></> : <><div className="profile-name-row"><h2>{profileName}</h2><button className="text-btn" onClick={() => setEditing(true)}><Settings size={15}/> Edit</button></div><p>{bio}</p><div className="profile-meta"><span><span className="online-dot"/> GUEST OPERATOR</span><span>MEMBER SINCE: —</span></div></>}</div></div><div className="panel profile-stats"><div className="eyebrow">YOUR PROGRESS</div><div className="stat-line"><span><Trophy size={16}/> Achievements</span><b>0</b></div><div className="stat-line"><span><Gamepad2 size={16}/> Games played</span><b>0</b></div><div className="stat-line"><span><FolderLock size={16}/> Cases solved</span><b>0</b></div><p className="muted small">Progress tracking connects to your account after backend setup.</p></div></div></>}
+          <footer className="footer"><span>CHAOS.EXE <b>—</b> A WORLD WITHIN THE WORLD.</span><span>BUILT FOR THE CURIOUS <Sparkles size={12}/></span></footer>
+        </div>
+      </section>
+    </main>
+  );
+}
