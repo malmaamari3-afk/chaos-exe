@@ -10,11 +10,11 @@ This is the separate Next.js rebuild on the `chaos-rebuild` branch. The existing
 - Nine playable browser games: Memory Grid, Signal Lost, Neon Drift, Cipher Sprint, Gridlock, Logic Pulse, Word Reactor, Grid Duel, and Connect Four.
 - Grid Duel uses minimax search for optimal archive AI play.
 - Connect Four supports local two-player matches, win tracking, and persistent match records.
-- Pixel Logic is a playable 5×5 nonogram with row/column clues, win tracking, and a decoder achievement.
+- Pixel Logic is a three-pattern 5×5 nonogram set with row/column clues, unique-level tracking, saved progress, and a decoder achievement.
 - Editable local profile with a locally saved avatar.
 - Local progress tracking, XP/ranks, achievements, case completions, and selected personal bests.
 - Explore search filters the case and game catalogue currently included in the app.
-- Supabase schema draft includes profiles, friend requests, friendships, conversations, direct messages, public chat, blocks, reports, case progress, and game scores, with row-level security policies, a secure one-to-one conversation creation function, a basic public-chat cooldown, and query indexes.
+- Supabase schema draft includes profiles, friend requests, friendships, conversations, direct messages, public chat, blocks, reports, case progress, and game scores, with row-level security policies, a secure one-to-one conversation creation function, a public-chat cooldown, report submission checks and cooldown, and query indexes.
 
 ## Important limitations
 
