@@ -76,6 +76,21 @@ export default function Home() {
         if (typeof profile.avatar === "string") setAvatarUrl(profile.avatar);
       } catch { localStorage.removeItem("chaos-exe-profile"); }
     }
+    const progress = localStorage.getItem("chaos-exe-progress");
+    if (progress) {
+      try {
+        const savedProgress = JSON.parse(progress) as {
+          solvedCases?: unknown; gamesPlayed?: unknown;
+          bestMemoryRound?: unknown; bestDriftScore?: unknown;
+        };
+        if (Array.isArray(savedProgress.solvedCases)) {
+          setSolvedCases(savedProgress.solvedCases.filter((value): value is string => typeof value === "string"));
+        }
+        if (typeof savedProgress.gamesPlayed === "number" && Number.isFinite(savedProgress.gamesPlayed)) setGamesPlayed(Math.max(0, savedProgress.gamesPlayed));
+        if (typeof savedProgress.bestMemoryRound === "number" && Number.isFinite(savedProgress.bestMemoryRound)) setBestMemoryRound(Math.max(0, savedProgress.bestMemoryRound));
+        if (typeof savedProgress.bestDriftScore === "number" && Number.isFinite(savedProgress.bestDriftScore)) setBestDriftScore(Math.max(0, savedProgress.bestDriftScore));
+      } catch { localStorage.removeItem("chaos-exe-progress"); }
+    }
   }, []);
 
   useEffect(() => {
