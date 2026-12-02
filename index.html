@@ -1,300 +1,140 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHAOS.EXE</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090014">
+<title>CHAOS.EXE — Unknown System</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#090014;color:#fff;
- font-family:Arial,sans-serif;overflow:hidden;
-}
-#desktop{
- height:100vh;width:100vw;
- background:
- radial-gradient(ellipse at 20% 20%,#42105e 0%,transparent 45%),
- radial-gradient(ellipse at 80% 80%,#101b61 0%,transparent 50%),
- #090014;
-}
-#icons{padding:25px;display:grid;grid-template-columns:90px;gap:22px;width:110px}
-.appicon{text-align:center;cursor:pointer;font-size:35px;user-select:none}
-.appicon span{display:block;font-size:12px;margin-top:6px}
-.window{
- position:absolute;top:100px;left:160px;
- width:min(440px,90vw);height:350px;
- background:#110c20;border:1px solid #b94cff;
- box-shadow:0 0 25px #9c26ff66;
- border-radius:8px;overflow:hidden;
- display:none;resize:both;
-}
-.bar{
- background:linear-gradient(90deg,#6817a4,#17115c);
- padding:12px;cursor:move;
- display:flex;justify-content:space-between;
- font-weight:bold;font-size:13px;
-}
-.close{cursor:pointer;color:#ff6bcb}
-.content{padding:17px;height:calc(100% - 40px);overflow:auto}
-button{
- background:#a32bff;color:white;border:0;
- padding:10px 14px;margin:5px;
- border-radius:5px;cursor:pointer;font-weight:bold;
-}
-button:hover{background:#df63ff}
-input{
- background:#090014;border:1px solid #a32bff;
- padding:11px;color:white;width:100%;margin:8px 0;
-}
-h2{color:#e18aff}
-#taskbar{
- position:absolute;bottom:0;width:100%;height:45px;
- background:#10071b;border-top:1px solid #a32bff;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 15px;font-size:13px;
-}
-#clock{color:#e18aff}
-.card{
- background:#211333;border:1px solid #512b71;
- padding:13px;margin:10px 0;border-radius:7px;
-}
-#notification{
- position:absolute;bottom:60px;right:20px;
- background:#29123c;border:1px solid #c45aff;
- padding:15px;border-radius:8px;display:none;
-}
-a{color:#e18aff}
+:root{--bg:#090014;--panel:#130c22;--panel2:#211333;--purple:#b94cff;--pink:#ff69d4;--text:#f7edff;--muted:#b9a5c9;--line:#56306e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden}
+#desktop{min-height:100dvh;height:100dvh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 15% 15%,#42105e 0,transparent 42%),radial-gradient(ellipse at 85% 80%,#101b61 0,transparent 48%),linear-gradient(135deg,#090014,#10051c 60%,#080d25)}
+#desktop:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px)}
+#desktopIcons{position:absolute;z-index:1;top:18px;left:16px;display:grid;grid-template-columns:repeat(2,88px);gap:12px}
+.appicon{border:1px solid transparent;background:#170b2b88;color:white;border-radius:10px;padding:10px 4px;cursor:pointer;text-align:center;min-height:82px}
+.appicon:hover,.appicon:focus{border-color:var(--pink);background:#381451aa;outline:none}
+.appicon .emoji{display:block;font-size:30px}.appicon span:last-child{font-size:11px}
+.window{position:absolute;z-index:3;left:clamp(8px,18vw,220px);top:clamp(8px,13vh,100px);width:min(510px,calc(100vw - 16px));height:min(520px,calc(100dvh - 78px));min-height:240px;background:#100a1eee;border:1px solid var(--purple);box-shadow:0 0 28px #9c26ff55;border-radius:10px;overflow:hidden;display:none;resize:both}
+.bar{height:42px;background:linear-gradient(90deg,#6817a4,#17115c);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;cursor:move;user-select:none;font-weight:bold;letter-spacing:.4px}
+.close{border:0;background:transparent;color:#ffd5f5;font-size:17px;padding:0 5px;cursor:pointer}
+.content{height:calc(100% - 42px);padding:17px;overflow:auto}
+h1,h2,h3{color:#e6a1ff;margin:4px 0 12px}h1{font-size:25px}h2{font-size:19px}p{margin:8px 0}
+.muted,.small{color:var(--muted)}.small{font-size:11px}
+.card{background:var(--panel2);border:1px solid var(--line);padding:13px;margin:11px 0;border-radius:8px}
+button{font:inherit;background:#8625bb;color:white;border:1px solid #d27bff;padding:9px 13px;margin:4px 4px 4px 0;border-radius:6px;cursor:pointer}
+button:hover{background:#a43bd7}button:disabled{opacity:.4;cursor:not-allowed}
+input{font:inherit;background:#090014;border:1px solid var(--purple);padding:11px;color:white;width:100%;margin:7px 0;border-radius:5px}
+#taskbar{position:absolute;z-index:20;bottom:0;left:0;right:0;height:45px;background:#10071bf2;border-top:1px solid var(--purple);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px}
+#clock{color:#e6a1ff}#notification{position:absolute;z-index:30;bottom:58px;right:15px;max-width:min(330px,90vw);background:#29123c;border:1px solid #c45aff;padding:13px;border-radius:8px;display:none}
+#backdrop{position:absolute;z-index:10;inset:0 0 45px;background:#030008dd;display:none;align-items:center;justify-content:center;padding:18px}
+#backPanel{width:min(520px,100%);border:1px solid var(--pink);background:#10091d;box-shadow:0 0 45px #ff4ac866;padding:22px;border-radius:12px}
+#backPanel h2{color:var(--pink)}.terminal{background:#05030b;border:1px solid #56306e;padding:13px;color:#d5ffcf;white-space:pre-wrap;margin:12px 0}
+.file{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#messages{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.inventory span{display:inline-block;padding:5px 8px;border:1px solid var(--line);border-radius:5px;margin:3px}
+@media(max-width:560px){#desktopIcons{grid-template-columns:repeat(3,70px);gap:5px;top:8px;left:7px}.appicon{min-height:66px;padding:6px 2px}.appicon .emoji{font-size:24px}.appicon span:last-child{font-size:9px}.window{left:5px!important;top:90px!important;width:calc(100vw - 10px);height:calc(100dvh - 145px)}#taskbar{font-size:10px;padding:0 7px}}
 </style>
 </head>
 <body>
 <div id="desktop">
+ <div id="desktopIcons">
+  <button class="appicon" onclick="openApp('welcome')"><span class="emoji">💻</span><span>Welcome</span></button>
+  <button class="appicon" onclick="openApp('browser')"><span class="emoji">🌐</span><span>CHAOS Search</span></button>
+  <button class="appicon" onclick="openApp('games')"><span class="emoji">🎮</span><span>Games</span></button>
+  <button class="appicon" onclick="openApp('files')"><span class="emoji">📁</span><span>Secret Files</span></button>
+  <button class="appicon" onclick="openApp('chat')"><span class="emoji">💬</span><span>Chat</span></button>
+  <button class="appicon" onclick="openApp('shop')"><span class="emoji">🛍️</span><span>Shop</span></button>
+  <button class="appicon" onclick="openApp('profile')"><span class="emoji">👤</span><span>Profile</span></button>
+  <button class="appicon" onclick="openApp('help')"><span class="emoji">❔</span><span>Help</span></button>
+ </div>
 
-<div id="icons">
-<div class="appicon" onclick="openApp('welcome')">💻<span>Welcome</span></div>
-<div class="appicon" onclick="openApp('browser')">🌐<span>CHAOS Search</span></div>
-<div class="appicon" onclick="openApp('games')">🎮<span>Games</span></div>
-<div class="appicon" onclick="openApp('files')">📁<span>Secret Files</span></div>
-<div class="appicon" onclick="openApp('chat')">💬<span>Chat</span></div>
-<div class="appicon" onclick="openApp('shop')">🛍️<span>Shop</span></div>
-<div class="appicon" onclick="openApp('profile')">👤<span>Profile</span></div>
-</div>
+ <section class="window" id="welcome"><div class="bar"><span>CHAOS.EXE — SYSTEM</span><button class="close" onclick="closeApp('welcome')">✕</button></div><div class="content">
+ <h1>WELCOME TO CHAOS.EXE</h1><p>Your computer is definitely normal.</p><p>Probably.</p><div class="card">⚠ SYSTEM NOTICE: Unusual activity detected in this system.</div>
+ <p>Explore the desktop. Read the files. Follow the clues. Your progress saves on this device.</p><button onclick="openApp('files')">OPEN CLASSIFIED FILES</button><p class="small">Build 2.0 // Some network features need a server connection.</p></div></section>
 
-<div class="window" id="welcome">
-<div class="bar">CHAOS.EXE — SYSTEM <span class="close" onclick="closeApp('welcome')">✕</span></div>
-<div class="content">
-<h2>WELCOME TO CHAOS.EXE</h2>
-<p>Your computer is definitely normal.</p>
-<p>Probably.</p>
-<div class="card">⚠️ SYSTEM NOTICE: Weird activity detected.</div>
-<p>Explore the desktop. Find secrets. Play games.</p>
-<button onclick="openApp('files')">INVESTIGATE</button>
-</div>
-</div>
+ <section class="window" id="browser"><div class="bar"><span>🌐 CHAOS SEARCH</span><button class="close" onclick="closeApp('browser')">✕</button></div><div class="content">
+ <h2>CHAOS SEARCH</h2><p class="muted">Search the strange internet. Try: help, chaos, screen, signal.</p>
+ <input id="searchInput" placeholder="Enter a search term" onkeydown="if(event.key==='Enter')search()"><button onclick="search()">SEARCH</button><div id="searchResults" class="card">Awaiting query...</div></div></section>
 
-<div class="window" id="browser">
-<div class="bar">🌐 CHAOS SEARCH <span class="close" onclick="closeApp('browser')">✕</span></div>
-<div class="content">
-<h2>CHAOS SEARCH</h2>
-<p>Search the strange internet.</p>
-<input id="searchInput" placeholder="What are you looking for?">
-<button onclick="search()">SEARCH</button>
-<div id="searchResults"></div>
-</div>
-</div>
+ <section class="window" id="games"><div class="bar"><span>🎮 GAME CENTER</span><button class="close" onclick="closeApp('games')">✕</button></div><div class="content">
+ <h2>MINI GAMES</h2><div class="card"><h3>GUESS THE NUMBER</h3><p>Guess a number from 1 to 10. Correct answers earn 20 coins.</p><input id="guess" type="number" min="1" max="10" placeholder="Your guess"><button onclick="playGuess()">GUESS</button><p id="guessResult"></p></div>
+ <div class="card"><h3>CLICK CHALLENGE</h3><p>Reach 10 clicks. You can claim the reward once per save.</p><button onclick="clickGame()">CLICK ME</button><p id="clickCount">Clicks: 0 / 10</p></div></div></section>
 
-<div class="window" id="games">
-<div class="bar">🎮 GAME CENTER <span class="close" onclick="closeApp('games')">✕</span></div>
-<div class="content">
-<h2>MINI GAMES</h2>
-<div class="card">
-<h3>GUESS THE NUMBER</h3>
-<p>Guess a number between 1 and 10.</p>
-<input id="guess" type="number" min="1" max="10">
-<button onclick="playGuess()">GUESS</button>
-<p id="guessResult"></p>
-</div>
-<div class="card">
-<h3>CLICK CHALLENGE</h3>
-<p>How many times can you click?</p>
-<button onclick="clickGame()">CLICK ME!</button>
-<p id="clickCount">Clicks: 0</p>
-</div>
-</div>
-</div>
+ <section class="window" id="files"><div class="bar"><span>📁 CLASSIFIED FILES</span><button class="close" onclick="closeApp('files')">✕</button></div><div class="content">
+ <h2>SECRET ARCHIVE</h2><p class="muted">Access level: <span id="accessLevel">01</span></p>
+ <div class="card"><div class="file"><b>FILE 001 — SYSTEM LOG</b><button onclick="revealFile(1)">OPEN FILE</button></div><p id="file1" hidden>The system has been acting strangely. At exactly 04:17, the desktop briefly shows a second cursor. No one has logged in.</p></div>
+ <div class="card"><div class="file"><b>FILE 002 — THE MESSAGE</b><button onclick="revealFile(2)">OPEN FILE</button></div><p id="file2" hidden>Someone left a message: <b>LOOK BEHIND THE SCREEN.</b><br><br>There is something attached to the back of this desktop. Find the hidden panel.</p><button id="lookButton" hidden onclick="lookBehind()">LOOK BEHIND THE SCREEN</button></div>
+ <div class="card"><div class="file"><b>FILE 003 — RECOVERED DATA</b><button id="file3Button" disabled onclick="revealFile(3)">LOCKED — SOLVE THE SIGNAL</button></div><p id="file3" hidden>The signal repeats: 04-17-09. Search the code phrase <b>041709</b> to recover the final message. The system did not crash. It was waiting.</p></div>
+ </div></section>
 
-<div class="window" id="files">
-<div class="bar">📁 CLASSIFIED FILES <span class="close" onclick="closeApp('files')">✕</span></div>
-<div class="content">
-<h2>SECRET ARCHIVE</h2>
-<div class="card">
-<button onclick="reveal('file1')">FILE 001</button>
-<p id="file1" style="display:none">The system has been acting strangely...</p>
-</div>
-<div class="card">
-<button onclick="reveal('file2')">FILE 002</button>
-<p id="file2" style="display:none">Someone left a message: LOOK BEHIND THE SCREEN.</p>
-</div>
-<div class="card">
-<button onclick="reveal('file3')">FILE 003</button>
-<p id="file3" style="display:none">You found a hidden file. More secrets are coming.</p>
-</div>
-</div>
-</div>
+ <section class="window" id="chat"><div class="bar"><span>💬 CHAOS CHAT</span><button class="close" onclick="closeApp('chat')">✕</button></div><div class="content">
+ <h2>LOCAL CHAT</h2><div class="card small">This is a private chat with the computer on this device. It is not a live room and messages are not shared with other visitors.</div><div id="messages" class="card">SYSTEM: Welcome, stranger.</div><input id="chatInput" maxlength="240" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button onclick="sendMessage()">SEND</button></div></section>
 
-<div class="window" id="chat">
-<div class="bar">💬 CHAOS CHAT <span class="close" onclick="closeApp('chat')">✕</span></div>
-<div class="content">
-<h2>LOCAL CHAT</h2>
-<p>Talk to the computer.</p>
-<div id="messages" class="card">SYSTEM: Welcome, stranger.</div>
-<input id="chatInput" placeholder="Type a message...">
-<button onclick="sendMessage()">SEND</button>
-</div>
-</div>
+ <section class="window" id="shop"><div class="bar"><span>🛍️ CHAOS SHOP</span><button class="close" onclick="closeApp('shop')">✕</button></div><div class="content">
+ <h2>THE SHOP</h2><p>Coins: <b id="coins">100</b> 🪙</p><div class="card">✨ Neon Theme — 30 coins <button onclick="buy(30,'Neon Theme')">BUY</button></div><div class="card">👑 Golden Crown — 50 coins <button onclick="buy(50,'Golden Crown')">BUY</button></div><div class="card">👾 Alien Pet — 70 coins <button onclick="buy(70,'Alien Pet')">BUY</button></div><p id="shopMessage"></p><h3>YOUR INVENTORY</h3><div id="inventory" class="inventory muted">Nothing purchased yet.</div></div></section>
 
-<div class="window" id="shop">
-<div class="bar">🛍️ CHAOS SHOP <span class="close" onclick="closeApp('shop')">✕</span></div>
-<div class="content">
-<h2>THE SHOP</h2>
-<p>Coins: <b id="coins">100</b> 🪙</p>
-<div class="card">✨ Neon Theme — 30 coins <button onclick="buy(30,'Neon Theme')">BUY</button></div>
-<div class="card">👑 Golden Crown — 50 coins <button onclick="buy(50,'Golden Crown')">BUY</button></div>
-<div class="card">👾 Alien Pet — 70 coins <button onclick="buy(70,'Alien Pet')">BUY</button></div>
-<p id="shopMessage"></p>
-</div>
-</div>
+ <section class="window" id="profile"><div class="bar"><span>👤 PLAYER PROFILE</span><button class="close" onclick="closeApp('profile')">✕</button></div><div class="content">
+ <h2>YOUR PROFILE</h2><p class="small">A local profile saved only in this browser. This is not a registered online account.</p><input id="username" maxlength="18" placeholder="Choose a display name"><button onclick="saveName()">SAVE NAME</button>
+ <div class="card"><p>Username: <b id="displayName">Guest</b></p><p>Coins: <span id="profileCoins">100</span> 🪙</p><p>Games played: <span id="played">0</span></p><p>Achievements: <span id="achievements">0</span></p><p>Files opened: <span id="filesOpened">0</span> / 3</p></div><button onclick="resetProgress()">RESET MY LOCAL PROGRESS</button></div></section>
 
-<div class="window" id="profile">
-<div class="bar">👤 YOUR PROFILE <span class="close" onclick="closeApp('profile')">✕</span></div>
-<div class="content">
-<h2>PLAYER PROFILE</h2>
-<input id="username" placeholder="Choose a username">
-<button onclick="saveName()">SAVE PROFILE</button>
-<div class="card">
-<p>Username: <span id="displayName">Guest</span></p>
-<p>Coins: <span id="profileCoins">100</span> 🪙</p>
-<p>Games played: <span id="played">0</span></p>
-<p>Achievements: <span id="achievements">0</span></p>
-</div>
-</div>
-</div>
+ <section class="window" id="help"><div class="bar"><span>❔ HELP CENTER</span><button class="close" onclick="closeApp('help')">✕</button></div><div class="content"><h2>HOW TO USE CHAOS.EXE</h2><div class="card">• Open apps using the desktop icons.<br>• Drag windows by their title bars.<br>• Your coins, name and puzzle progress save in this browser.<br>• Open File 002, then press LOOK BEHIND THE SCREEN.<br>• Use CHAOS Search to investigate the signal.</div><p class="small">Chat, profiles and purchases are currently local to this browser. Multi-user accounts and shared chat require a secure online database and authentication setup.</p></div></section>
 
-<div id="notification">⚠️ Something strange happened...</div>
-
-<div id="taskbar">
-<span>💜 CHAOS.EXE</span>
-<span>🟣 SYSTEM ONLINE</span>
-<span id="clock"></span>
+ <div id="backdrop"><div id="backPanel"><h2>HIDDEN SYSTEM PANEL</h2><p>The back of the screen is covered in a handwritten note.</p><div class="terminal">SIGNAL DETECTED
+TIME: 04:17
+CHANNEL: 09
+MESSAGE: 041709</div><p>Search this six-digit code in CHAOS Search to unlock the recovered file.</p><button onclick="closeBack()">CLOSE PANEL</button><button onclick="openApp('browser');closeBack();document.getElementById('searchInput').value='041709'">SEARCH THE CODE</button></div></div>
+ <div id="notification">⚠ Something strange happened...</div>
+ <div id="taskbar"><span>💜 CHAOS.EXE</span><span id="status">🟣 SYSTEM ONLINE</span><span id="clock"></span></div>
 </div>
-</div>
-
 <script>
-let coins=100,clicks=0,played=0,achievements=0;
-let owned=[];
+const defaults={coins:100,clicks:0,played:0,achievements:0,owned:[],name:"Guest",files:[],behind:false,signal:false,clickReward:false};
+let state;
+try{state={...defaults,...JSON.parse(localStorage.getItem("chaosExeSave")||"{}")}}catch(e){state={...defaults}}
 let z=10;
-
-function openApp(id){
- const w=document.getElementById(id);
- w.style.display='block';
- w.style.zIndex=++z;
- w.style.top=(70+Math.random()*100)+'px';
- w.style.left=(120+Math.random()*100)+'px';
-}
-function closeApp(id){
- document.getElementById(id).style.display='none';
-}
-document.querySelectorAll('.window').forEach(w=>{
- const bar=w.querySelector('.bar');
- let dx=0,dy=0,drag=false;
- bar.addEventListener('mousedown',e=>{
- drag=true;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;
- w.style.zIndex=++z;
- });
- document.addEventListener('mousemove',e=>{
- if(!drag)return;
- w.style.left=(e.clientX-dx)+'px';
- w.style.top=(e.clientY-dy)+'px';
- });
- document.addEventListener('mouseup',()=>drag=false);
-});
-
-function search(){
- const q=document.getElementById('searchInput').value.toLowerCase();
- const results=document.getElementById('searchResults');
- const data={
- chaos:'Welcome to the strange side of the internet.',
- secret:'There are three classified files. Have you found them?',
- computer:'Your computer is watching... just kidding.',
- games:'Visit the Games app to play.',
- help:'Try searching SECRET, CHAOS or COMPUTER.'
- };
- results.innerHTML='<div class="card">'+
- (data[q]||'No results found. The internet is mysterious.')+'</div>';
-}
-function playGuess(){
- const n=Number(document.getElementById('guess').value);
- const r=Math.floor(Math.random()*10)+1;
- const result=document.getElementById('guessResult');
- played++;
- if(n===r){
- coins+=20;achievements++;
- result.textContent='CORRECT! +20 coins! 🎉';
- }else result.textContent='Not quite! The number was '+r+'.';
- update();
-}
-function clickGame(){
- clicks++;played++;
- document.getElementById('clickCount').textContent='Clicks: '+clicks;
- if(clicks===10){coins+=10;achievements++;alert('10 clicks! +10 coins!');}
- update();
-}
-function reveal(id){
- document.getElementById(id).style.display='block';
-}
-function sendMessage(){
- const input=document.getElementById('chatInput');
- if(!input.value.trim())return;
- const box=document.getElementById('messages');
- box.innerHTML+=' <br><br>YOU: '+escapeHTML(input.value);
- box.innerHTML+='<br><br>SYSTEM: Message received.';
- input.value='';
- box.scrollTop=box.scrollHeight;
-}
-function escapeHTML(s){
- return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function buy(price,item){
- if(coins<price){
- document.getElementById('shopMessage').textContent='Not enough coins!';
- return;
- }
- coins-=price;owned.push(item);
- document.getElementById('shopMessage').textContent='Purchased '+item+'!';
- update();
-}
-function saveName(){
- const name=document.getElementById('username').value.trim();
- if(name)document.getElementById('displayName').textContent=name;
-}
+function persist(){try{localStorage.setItem("chaosExeSave",JSON.stringify(state))}catch(e){notify("Saving is unavailable in this browser.")}update()}
 function update(){
- document.getElementById('coins').textContent=coins;
- document.getElementById('profileCoins').textContent=coins;
- document.getElementById('played').textContent=played;
- document.getElementById('achievements').textContent=achievements;
+ ["coins","profileCoins"].forEach(id=>document.getElementById(id).textContent=state.coins);
+ document.getElementById("played").textContent=state.played;
+ document.getElementById("achievements").textContent=state.achievements;
+ document.getElementById("displayName").textContent=state.name;
+ document.getElementById("filesOpened").textContent=state.files.length;
+ document.getElementById("accessLevel").textContent=state.signal?"03":state.behind?"02":"01";
+ document.getElementById("clickCount").textContent="Clicks: "+state.clicks+" / 10";
+ document.getElementById("file3Button").disabled=!state.signal;
+ document.getElementById("file3Button").textContent=state.signal?"OPEN FILE":"LOCKED — SOLVE THE SIGNAL";
+ document.getElementById("lookButton").hidden=!state.files.includes(2);
+ document.getElementById("inventory").textContent="";
+ if(!state.owned.length)document.getElementById("inventory").textContent="Nothing purchased yet.";
+ else state.owned.forEach(item=>{const s=document.createElement("span");s.textContent=item;document.getElementById("inventory").appendChild(s)});
+ state.files.forEach(n=>{const el=document.getElementById("file"+n);if(el)el.hidden=false});
 }
-function clock(){
- document.getElementById('clock').textContent=new Date().toLocaleTimeString();
-}
-setInterval(clock,1000);clock();
-
-setTimeout(()=>{
- const n=document.getElementById('notification');
- n.style.display='block';
- setTimeout(()=>n.style.display='none',4500);
-},12000);
+function openApp(id){const w=document.getElementById(id);w.style.display="block";w.style.zIndex=++z;if(innerWidth<560){w.style.left="5px";w.style.top="90px"}else{w.style.left=Math.max(10,Math.min(innerWidth-w.offsetWidth-10,150+Math.random()*100))+"px";w.style.top=Math.max(10,Math.min(innerHeight-w.offsetHeight-60,70+Math.random()*70))+"px"}}
+function closeApp(id){document.getElementById(id).style.display="none"}
+document.querySelectorAll(".window").forEach(w=>{const bar=w.querySelector(".bar");let dx=0,dy=0,drag=false;bar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag=true;dx=e.clientX-w.offsetLeft;dy=e.clientY-w.offsetTop;w.style.zIndex=++z;bar.setPointerCapture(e.pointerId)});bar.addEventListener("pointermove",e=>{if(!drag)return;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-dx))+"px";w.style.top=Math.max(0,Math.min(innerHeight-w.offsetHeight-45,e.clientY-dy))+"px"});bar.addEventListener("pointerup",()=>drag=false);bar.addEventListener("pointercancel",()=>drag=false)});
+function notify(msg){const n=document.getElementById("notification");n.textContent=msg;n.style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.style.display="none",3500)}
+function revealFile(n){if(n===3&&!state.signal)return; if(!state.files.includes(n)){state.files.push(n);state.achievements++;}document.getElementById("file"+n).hidden=false;persist();if(n===2)notify("A clue has been added to the archive.")}
+function lookBehind(){if(!state.files.includes(2))return;state.behind=true;persist();document.getElementById("backdrop").style.display="flex"}
+function closeBack(){document.getElementById("backdrop").style.display="none"}
+function search(){const q=document.getElementById("searchInput").value.trim().toLowerCase(),r=document.getElementById("searchResults");let msg;
+if(!q)msg="Type something first.";
+else if(q==="041709"||q==="04-17-09"){state.signal=true;msg="SIGNAL DECODED. FILE 003 IS NOW UNLOCKED. The recovered data is waiting in Secret Files.";persist();notify("CLASSIFIED FILE 003 UNLOCKED.");}
+else if(q==="screen")msg="A screen has two sides. Have you opened File 002?";
+else if(q==="signal")msg="A signal was recorded at 04:17 on channel 09. Put the numbers together.";
+else if(q==="help")msg="Try opening File 001 and File 002. Read every line carefully.";
+else if(q==="chaos")msg="CHAOS is not a malfunction. It is a message.";
+else if(q==="secret")msg="The archive contains three files. One is still locked.";
+else if(q==="computer")msg="This computer has a back panel. Not everything is on the desktop.";
+else msg="No results found. Try another search term.";
+r.textContent=msg}
+function playGuess(){const v=Number(document.getElementById("guess").value),r=document.getElementById("guessResult");if(!Number.isInteger(v)||v<1||v>10){r.textContent="Enter a whole number from 1 to 10.";return}const n=Math.floor(Math.random()*10)+1;state.played++;if(v===n){state.coins+=20;state.achievements++;r.textContent="CORRECT! +20 coins! 🎉"}else r.textContent="Not quite — the number was "+n+".";persist()}
+function clickGame(){if(state.clickReward)return;state.clicks=Math.min(10,state.clicks+1);if(state.clicks===10){state.coins+=10;state.achievements++;state.clickReward=true;notify("10 CLICKS! +10 COINS!")}persist()}
+function sendMessage(){const input=document.getElementById("chatInput"),v=input.value.trim();if(!v)return;const box=document.getElementById("messages");const line=document.createElement("div");line.textContent=(state.name||"YOU")+": "+v;box.appendChild(line);const reply=document.createElement("div");reply.textContent="SYSTEM: "+(v.toLowerCase().includes("hello")?"Hello, "+state.name+". The system is listening.":v.toLowerCase().includes("help")?"Try searching for 041709.":"Message received. This is an offline computer response.");box.appendChild(reply);input.value="";box.scrollTop=box.scrollHeight}
+function buy(price,item){const msg=document.getElementById("shopMessage");if(state.owned.includes(item)){msg.textContent="You already own this item.";return}if(state.coins<price){msg.textContent="Not enough coins!";return}state.coins-=price;state.owned.push(item);msg.textContent="Purchased "+item+"!";persist()}
+function saveName(){const n=document.getElementById("username").value.trim();if(!n){notify("Enter a display name first.");return}state.name=n.slice(0,18);persist();notify("Profile saved on this device.")}
+function resetProgress(){if(!confirm("Reset all CHAOS.EXE progress saved in this browser?"))return;state={...defaults,owned:[],files:[]};try{localStorage.removeItem("chaosExeSave")}catch(e){}document.querySelectorAll("[id^=file]").forEach(el=>{if(el.tagName==="P")el.hidden=true});document.getElementById("guessResult").textContent="";document.getElementById("shopMessage").textContent="";update();notify("Local progress reset.")}
+function clock(){document.getElementById("clock").textContent=new Date().toLocaleTimeString()}
+update();clock();setInterval(clock,1000);
+setTimeout(()=>notify("SYSTEM ALERT: An unknown signal was detected."),9000);
 </script>
 </body>
 </html>
-
-
