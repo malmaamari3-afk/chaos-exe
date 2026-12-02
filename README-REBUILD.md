@@ -5,30 +5,36 @@ This is the separate Next.js rebuild on the `chaos-rebuild` branch. The existing
 ## Current build
 
 - Responsive dark neon interface with section navigation.
-- Four interactive mystery cases with staged clues and answer feedback.
-- Three playable browser mini-games: Memory Grid, Signal Lost and Neon Drift.
+- Seven interactive mystery investigations with staged evidence, deductions, and four unlockable cross-case connections.
+- A final dossier that unlocks after all seven cases are solved.
+- Nine playable browser games: Memory Grid, Signal Lost, Neon Drift, Cipher Sprint, Gridlock, Logic Pulse, Word Reactor, Grid Duel, and Connect Four.
+- Grid Duel uses minimax search for optimal archive AI play.
+- Connect Four supports local two-player matches, win tracking, and persistent match records.
 - Editable local profile with a locally saved avatar.
-- Local progress tracking for cases, games and personal bests.
-- Explore search filters the cases and game catalogue currently included in the app.
+- Local progress tracking, XP/ranks, achievements, case completions, and selected personal bests.
+- Explore search filters the case and game catalogue currently included in the app.
+- Supabase schema draft includes profiles, friend requests, friendships, conversations, direct messages, public chat, blocks, reports, case progress, and game scores, with row-level security policies and basic query indexes.
 
 ## Important limitations
 
 This is a development build, not a finished public platform. Profiles and progress are stored only in the current browser using local storage. They do not sync between devices or accounts. Search is limited to content inside the app; it is not internet-wide search.
 
-Online sign-up/login, friend requests, real-time public chat, private messaging, cloud avatar storage, server-side search, expanded game catalogue, production moderation and anti-abuse controls still require implementation and testing. Do not open public registration or describe social features as live until those systems have been securely implemented and tested.
+Online sign-up/login, friend requests, real-time public chat, private messaging, cloud avatar storage, server-side search, and production moderation/anti-abuse workflows are not connected to the frontend yet. The Supabase schema is a draft and has not been applied or security-tested against a live project. Do not open public registration or describe social features as live until those systems have been securely implemented and tested.
+
+Connect Four is a local two-player game on the same device, not online matchmaking. The game collection is a growing set of playable prototypes, not thousands of finished commercial games.
 
 ## Verification
 
-The `.github/workflows/rebuild-checks.yml` workflow runs dependency installation, TypeScript checking and a production build on pushes to `chaos-rebuild`. A successful workflow run is required before deployment. This workflow has been added, but its first result must be checked in GitHub Actions.
+The `.github/workflows/rebuild-checks.yml` workflow runs dependency installation, TypeScript checking, and a production build on pushes to `chaos-rebuild`. Check the latest GitHub Actions run before treating a commit as validated.
 
 ## Local development
 
 1. Install Node.js 20 or newer.
-2. Run `npm ci`.
+2. Run `npm install`.
 3. Run `npm run dev`.
 4. Run `npm run check` and `npm run build` before deployment.
 
-Supabase schema files are drafts only. Review and test row-level security and moderation flows before applying them to a production project.
+Supabase schema files are drafts only. Review and test row-level security, reporting, blocking, rate limits, and moderation flows before applying them to a production project.
 
 ## Deployment
 
