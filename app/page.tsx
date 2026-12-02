@@ -71,7 +71,7 @@ export default function Home() {
   const go = (id: Section) => { setSection(id); setMobileOpen(false); setNotice(""); };
 
   const startMemory = () => {
-    const next = Array.from({ length: 3 }, () => Math.floor(Math.random() * 9));
+    const next = [...Array(9).keys()].sort(() => Math.random() - 0.5).slice(0, 3);
     setMemorySequence(next); setMemoryInput([]); setMemoryLit(next); setMemoryShowing(true);
     setMemoryPlaying(true); setMemoryRound(1); setMemoryMessage("Memorise the glowing squares...");
     window.setTimeout(() => { setMemoryLit([]); setMemoryShowing(false); setMemoryMessage("Your turn — repeat the pattern."); }, 1400);
@@ -80,11 +80,12 @@ export default function Home() {
   const tapMemory = (cell: number) => {
     if (!memoryPlaying || memoryShowing) return;
     const next = [...memoryInput, cell]; setMemoryInput(next);
-    if (memorySequence[next.length - 1] !== cell) {
+    if (!memorySequence.includes(cell) || next.slice(0, -1).includes(cell)) {
       setMemoryPlaying(false); setMemoryMessage("Not quite! Press restart to try again."); return;
     }
     if (next.length === memorySequence.length) {
-      const extended = [...memorySequence, Math.floor(Math.random() * 9)];
+      const remaining = [...Array(9).keys()].filter(n => !memorySequence.includes(n));
+      const extended = [...memorySequence, remaining[Math.floor(Math.random() * remaining.length)]];
       setMemorySequence(extended); setMemoryInput([]); setMemoryRound(r => r + 1);
       setMemoryLit(extended); setMemoryShowing(true); setMemoryMessage("Correct! Memorise the longer pattern.");
       window.setTimeout(() => { setMemoryLit([]); setMemoryShowing(false); setMemoryMessage("Your turn — repeat the pattern."); }, 1400);
