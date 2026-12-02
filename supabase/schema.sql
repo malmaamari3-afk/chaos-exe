@@ -338,6 +338,33 @@ $$;
 revoke all on function public.create_direct_conversation(uuid) from public;
 grant execute on function public.create_direct_conversation(uuid) to authenticated;
 
+-- Server-side cooldown for private messages, per sender and conversation.
+create or replace function public.enforce_direct_message_cooldown()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  new.created_at := now();
+  if exists (
+    select 1 from public.direct_messages m
+    where m.sender_id = new.sender_id
+      and m.conversation_id = new.conversation_id
+      and m.created_at > now() - interval '2 seconds'
+  ) then
+    raise exception 'Please wait a moment before sending another message';
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function public.enforce_direct_message_cooldown() from public;
+drop trigger if exists direct_message_cooldown on public.direct_messages;
+create trigger direct_message_cooldown
+before insert on public.direct_messages
+for each row execute function public.enforce_direct_message_cooldown();
+
 -- Public chat: authenticated members only; moderation can hide content.
 drop policy if exists "Read visible public messages" on public.public_messages;
 create policy "Read visible public messages" on public.public_messages for select to authenticated
