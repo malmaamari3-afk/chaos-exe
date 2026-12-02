@@ -239,7 +239,7 @@ using (
 );
 drop policy if exists "Send public messages" on public.public_messages;
 create policy "Send public messages" on public.public_messages for insert to authenticated
-with check (auth.uid() = user_id);
+with check (auth.uid() = user_id and moderation_status = 'visible');
 
 -- Blocking and reporting.
 drop policy if exists "Users view blocks they created" on public.user_blocks;
@@ -260,6 +260,13 @@ drop policy if exists "Users read their own scores" on public.game_scores;
 create policy "Users read their own scores" on public.game_scores for select to authenticated using (auth.uid() = user_id);
 drop policy if exists "Users submit their own scores" on public.game_scores;
 create policy "Users submit their own scores" on public.game_scores for insert to authenticated with check (auth.uid() = user_id);
+
+-- Query indexes for chat, friend requests and player progress.
+create index if not exists direct_messages_conversation_created_idx on public.direct_messages(conversation_id, created_at desc);
+create index if not exists public_messages_created_idx on public.public_messages(created_at desc) where moderation_status = 'visible';
+create index if not exists friend_requests_receiver_status_idx on public.friend_requests(receiver_id, status, created_at desc);
+create index if not exists friend_requests_sender_status_idx on public.friend_requests(sender_id, status, created_at desc);
+create index if not exists game_scores_user_game_created_idx on public.game_scores(user_id, game_code, created_at desc);
 
 -- Never expose service-role keys in the browser. Configure storage policies separately
 -- before enabling avatar uploads. Add moderator-only server-side tools before public launch.
